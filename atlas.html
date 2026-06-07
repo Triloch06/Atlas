@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Atlas — Personal Academic OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0c11;
+  --bg2:#111520;
+  --bg3:#171c2a;
+  --bg4:#1f2638;
+  --surface:#1a2035;
+  --surface2:#212840;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --text:#e8ecf4;
+  --text2:#9ba4c0;
+  --text3:#626b8a;
+  --accent:#6366f1;
+  --accent2:#818cf8;
+  --accent3:#4f46e5;
+  --green:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
+  --pink:#ec4899;
+  --teal:#14b8a6;
+  --violet:#8b5cf6;
+  --font:'DM Sans',sans-serif;
+  --serif:'DM Serif Display',serif;
+  --radius:12px;
+  --radius-sm:8px;
+  --radius-lg:16px;
+  --sidebar-w:240px;
+  --tr:all 0.18s cubic-bezier(0.4,0,0.2,1);
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.2);}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;
+  position:relative;z-index:10;
+}
+.sidebar-logo{
+  padding:20px 16px 14px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);cursor:pointer;
+}
+.logo-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:#fff;letter-spacing:-0.5px;flex-shrink:0;
+}
+.logo-title{font-size:13px;font-weight:600;color:var(--text);letter-spacing:-0.2px;}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:1px;}
+.sidebar-section{padding:10px 0 4px;}
+.sidebar-label{
+  font-size:10px;font-weight:600;color:var(--text3);
+  text-transform:uppercase;letter-spacing:1px;
+  padding:0 16px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 16px;cursor:pointer;
+  transition:var(--tr);color:var(--text2);
+  font-size:13px;font-weight:400;position:relative;
+  user-select:none;
+}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text);}
+.nav-item.active{background:rgba(99,102,241,0.1);color:var(--accent2);font-weight:500;}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:5px;bottom:5px;
+  width:3px;background:var(--accent);border-radius:0 2px 2px 0;
+}
+.nav-icon{width:17px;height:17px;flex-shrink:0;opacity:0.75;}
+.nav-item.active .nav-icon{opacity:1;}
+.nav-badge{
+  margin-left:auto;background:var(--accent3);
+  color:#fff;font-size:10px;font-weight:600;
+  padding:1px 6px;border-radius:10px;min-width:18px;text-align:center;
+}
+.sidebar-footer{margin-top:auto;padding:12px 16px;border-top:1px solid var(--border);}
+.user-card{
+  display:flex;align-items:center;gap:10px;
+  padding:8px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:var(--tr);
+}
+.user-card:hover{background:rgba(255,255,255,0.04);}
+.avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:-0.5px;
+}
+.user-name{font-size:12px;font-weight:600;color:var(--text);}
+.user-role{font-size:10px;color:var(--text3);margin-top:1px;}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{
+  padding:13px 28px;display:flex;align-items:center;gap:16px;
+  border-bottom:1px solid var(--border);background:rgba(10,12,17,0.95);
+  backdrop-filter:blur(12px);flex-shrink:0;
+}
+.page-title-bar{font-size:15px;font-weight:600;color:var(--text);flex:1;}
+.search-wrap{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);padding:7px 14px;width:260px;
+  transition:var(--tr);
+}
+.search-wrap:focus-within{border-color:rgba(99,102,241,0.5);background:var(--surface);}
+.search-wrap input{
+  background:none;border:none;outline:none;
+  color:var(--text);font-size:13px;flex:1;font-family:var(--font);
+}
+.search-wrap input::placeholder{color:var(--text3);}
+.page-body{flex:1;overflow-y:auto;padding:26px 28px;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);transition:var(--tr);
+}
+.card:hover{border-color:var(--border2);}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+
+/* ── STAT CARDS ── */
+.stat{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 20px;
+  display:flex;flex-direction:column;gap:3px;transition:var(--tr);
+}
+.stat:hover{border-color:var(--border2);transform:translateY(-1px);}
+.stat-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:6px;}
+.stat-val{font-size:24px;font-weight:700;color:var(--text);letter-spacing:-1px;line-height:1.2;}
+.stat-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;font-weight:500;}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+
+/* ── SECTION HEADERS ── */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sh-title{font-size:13px;font-weight:600;color:var(--text);}
+.sh-action{font-size:12px;color:var(--accent2);cursor:pointer;font-weight:500;transition:var(--tr);}
+.sh-action:hover{color:var(--accent);}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;gap:3px;}
+.b-purple{background:rgba(99,102,241,0.15);color:var(--accent2);}
+.b-green{background:rgba(16,185,129,0.15);color:var(--green);}
+.b-amber{background:rgba(245,158,11,0.15);color:var(--amber);}
+.b-red{background:rgba(239,68,68,0.15);color:var(--red);}
+.b-pink{background:rgba(236,72,153,0.15);color:var(--pink);}
+.b-teal{background:rgba(20,184,166,0.15);color:var(--teal);}
+.b-violet{background:rgba(139,92,246,0.15);color:var(--violet);}
+.b-gray{background:rgba(155,164,192,0.08);color:var(--text2);}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;cursor:pointer;
+  border:none;transition:var(--tr);font-family:var(--font);
+  white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent3);}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);border-color:var(--border2);}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-danger{background:transparent;color:var(--red);border:1px solid rgba(239,68,68,0.3);}
+.btn-danger:hover{background:rgba(239,68,68,0.08);}
+
+/* ── FILE ROWS ── */
+.file-row{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 16px;transition:var(--tr);cursor:pointer;
+}
+.file-row:hover{background:rgba(255,255,255,0.03);}
+.file-row+.file-row{border-top:1px solid var(--border);}
+.f-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+
+/* ── TASK ITEMS ── */
+.task-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 16px;transition:var(--tr);cursor:pointer;
+}
+.task-item:hover{background:rgba(255,255,255,0.03);}
+.task-item+.task-item{border-top:1px solid var(--border);}
+.task-check{
+  width:16px;height:16px;border-radius:4px;
+  border:1.5px solid var(--border2);flex-shrink:0;margin-top:2px;
+  transition:var(--tr);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:9px;
+}
+.task-check.done{background:var(--accent);border-color:var(--accent);}
+.t-title{font-size:13px;color:var(--text);font-weight:500;line-height:1.4;}
+.t-title.done{color:var(--text3);text-decoration:line-through;}
+.t-meta{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:7px;margin-top:3px;flex-wrap:wrap;}
+
+/* ── DEADLINE ITEMS ── */
+.dl-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;transition:var(--tr);
+}
+.dl-item:hover{background:rgba(255,255,255,0.03);}
+.dl-item+.dl-item{border-top:1px solid var(--border);}
+.dl-date{
+  width:42px;height:42px;border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.dl-day{font-size:17px;font-weight:700;line-height:1;}
+.dl-month{font-size:9px;text-transform:uppercase;margin-top:1px;}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(135deg,#0f1629 0%,#1a1040 50%,#0d1a2e 100%);
+  border-radius:var(--radius-lg);padding:30px 34px;
+  position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.07);
+  margin-bottom:22px;
+}
+.hero-orb{position:absolute;border-radius:50%;pointer-events:none;}
+.orb1{width:300px;height:300px;background:radial-gradient(circle,rgba(99,102,241,0.18) 0%,transparent 70%);top:-100px;right:-60px;}
+.orb2{width:200px;height:200px;background:radial-gradient(circle,rgba(236,72,153,0.12) 0%,transparent 70%);bottom:-60px;right:160px;}
+.orb3{width:150px;height:150px;background:radial-gradient(circle,rgba(20,184,166,0.1) 0%,transparent 70%);bottom:-40px;left:200px;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;}
+.hero-title{font-family:var(--serif);font-size:28px;color:var(--text);font-weight:400;line-height:1.25;margin-bottom:8px;}
+.hero-title em{color:var(--accent2);font-style:italic;}
+.hero-sub{font-size:13px;color:var(--text2);max-width:520px;line-height:1.6;}
+.hero-quote{
+  margin-top:18px;padding:11px 16px;
+  background:rgba(255,255,255,0.04);
+  border-left:3px solid var(--accent);
+  border-radius:0 8px 8px 0;
+  font-size:13px;color:var(--text2);font-style:italic;max-width:480px;
+}
+.quick-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;}
+
+/* ── SUBJECTS ── */
+.subj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.subj-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:20px;
+  cursor:pointer;transition:var(--tr);position:relative;overflow:hidden;
+}
+.subj-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.3);}
+.subj-top-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
+.subj-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.subj-name{font-size:15px;font-weight:700;color:var(--text);margin-top:10px;margin-bottom:2px;}
+.subj-desc{font-size:11px;color:var(--text3);}
+.subj-stats{display:flex;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.s-stat{display:flex;flex-direction:column;gap:1px;}
+.s-val{font-size:16px;font-weight:700;color:var(--text);}
+.s-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.3px;}
+
+/* ── KANBAN ── */
+.kanban{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start;}
+.k-col{background:var(--bg3);border-radius:var(--radius);padding:14px;}
+.k-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.k-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;}
+.k-count{font-size:11px;background:var(--bg4);color:var(--text3);padding:2px 7px;border-radius:10px;}
+.k-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;
+  cursor:pointer;transition:var(--tr);
+}
+.k-card:last-child{margin-bottom:0;}
+.k-card:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+.k-card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:5px;line-height:1.4;}
+.k-card-desc{font-size:11px;color:var(--text3);margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.k-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
+/* ── NOTES ── */
+.note-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;
+  cursor:pointer;transition:var(--tr);
+}
+.note-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.note-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.note-preview{font-size:12px;color:var(--text3);line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.note-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
+.note-date{font-size:10px;color:var(--text3);}
+
+/* ── LINKS ── */
+.link-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;
+  cursor:pointer;transition:var(--tr);display:flex;gap:12px;align-items:flex-start;
+}
+.link-card:hover{border-color:var(--border2);}
+.link-fav{width:32px;height:32px;border-radius:8px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.link-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.link-url{font-size:11px;color:var(--accent2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.link-desc{font-size:12px;color:var(--text2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* ── CALENDAR ── */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-dh{text-align:center;font-size:10px;font-weight:600;color:var(--text3);padding:6px 0;text-transform:uppercase;}
+.cal-day{
+  min-height:68px;border-radius:var(--radius-sm);
+  padding:7px;font-size:12px;color:var(--text2);
+  cursor:pointer;transition:var(--tr);
+  border:1px solid transparent;
+  display:flex;flex-direction:column;gap:2px;
+}
+.cal-day:hover{background:var(--bg3);border-color:var(--border);}
+.cal-day.today{background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.4);}
+.cal-day.today .cal-dn{color:var(--accent2);font-weight:700;}
+.cal-day.other{opacity:0.3;}
+.cal-dn{font-size:13px;font-weight:500;color:var(--text);}
+.cal-ev{font-size:9px;padding:1px 4px;border-radius:3px;line-height:1.4;}
+
+/* ── STORAGE ── */
+.s-bar{height:6px;border-radius:3px;background:var(--bg4);overflow:hidden;margin-top:5px;}
+.s-fill{height:100%;border-radius:3px;}
+.ft-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.ft-row:last-child{border-bottom:none;}
+.ft-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+/* ── SETTINGS ── */
+.settings-sec{margin-bottom:28px;}
+.settings-lbl{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.8px;}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);margin-bottom:6px;
+}
+.sr-label{font-size:13px;color:var(--text);font-weight:500;}
+.sr-desc{font-size:11px;color:var(--text3);margin-top:2px;}
+.toggle{width:36px;height:20px;background:var(--border2);border-radius:10px;position:relative;cursor:pointer;transition:var(--tr);flex-shrink:0;}
+.toggle.on{background:var(--accent);}
+.toggle::after{content:'';width:14px;height:14px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:var(--tr);}
+.toggle.on::after{left:19px;}
+.color-swatch{width:24px;height:24px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:var(--tr);}
+.color-swatch.sel{border-color:#fff;transform:scale(1.1);}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:2px;background:var(--bg3);padding:4px;border-radius:var(--radius-sm);}
+.tab{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;transition:var(--tr);}
+.tab.active{background:var(--surface);color:var(--text);}
+.tab:hover:not(.active){color:var(--text2);}
+
+/* ── SUBJECT WORKSPACE TABS ── */
+.sw-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.sw-tab{padding:10px 18px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;transition:var(--tr);border-bottom:2px solid transparent;margin-bottom:-1px;}
+.sw-tab.active{color:var(--accent2);border-bottom-color:var(--accent);}
+.sw-tab:hover:not(.active){color:var(--text2);}
+
+/* ── EMPTY STATE ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 24px;color:var(--text3);text-align:center;}
+.empty-icon{font-size:34px;margin-bottom:10px;opacity:0.45;}
+.empty-title{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:4px;}
+.empty-sub{font-size:12px;}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(6px);z-index:50;display:flex;align-items:center;justify-content:center;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);width:480px;max-width:92vw;padding:28px;}
+.modal-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--text3);margin-bottom:20px;}
+
+/* ── ONBOARDING ── */
+.ob-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);z-index:100;display:flex;align-items:center;justify-content:center;}
+.ob-card{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;width:530px;max-width:92vw;padding:38px;}
+.ob-step{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:16px;}
+.ob-title{font-family:var(--serif);font-size:28px;color:var(--text);margin-bottom:8px;font-weight:400;}
+.ob-sub{font-size:14px;color:var(--text2);margin-bottom:24px;line-height:1.6;}
+.subj-tag{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--text2);margin:4px;cursor:pointer;transition:var(--tr);}
+.subj-tag.sel{background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.5);color:var(--accent2);}
+
+/* ── INPUT ── */
+.inp{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:var(--tr);width:100%;}
+.inp:focus{border-color:rgba(99,102,241,0.5);background:var(--surface);}
+.inp::placeholder{color:var(--text3);}
+
+/* ── ACTIVITY ── */
+.act-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.act-row:last-child{border-bottom:none;}
+.act-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.act-text{font-size:12px;color:var(--text2);line-height:1.55;}
+.act-time{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* ── DIVIDER ── */
+hr{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+/* ── ANIMATION ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page-body{animation:fadeUp 0.22s ease;}
+
+/* ── MOBILE RESPONSIVENESS ── */
+@media (max-width: 768px) {
+  .menu-btn { display: inline-flex !important; }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+  }
+  .sidebar.show {
+    transform: translateX(0);
+  }
+  .sidebar-overlay.show {
+    display: block !important;
+  }
+  .topbar {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+  .search-wrap {
+    width: auto;
+    flex: 1;
+  }
+  .page-body {
+    padding: 16px;
+  }
+  .g2, .g3,  .bottom-nav { display: none; }
+  .mobile-fab { display: none; }
+  
+  @media (max-width: 768px) {
+    .sidebar { display: none !important; }
+    .sidebar.show { display: flex !important; width: 280px; }
+    .topbar .menu-btn { display: flex !important; }
+    .page-title-bar { margin-left: 10px; }
+    .search-wrap { display: none; }
+    .topbar .btn-primary { display: none; } /* Hide 'New' button on mobile in topbar */
+    .hero-title { font-size: 26px; }
+    .g4 { grid-template-columns: 1fr 1fr; }
+    .g2 { grid-template-columns: 1fr !important; gap: 12px; }
+    
+    /* MOBILE NAVIGATION BOTTOM BAR */
+    .bottom-nav {
+      display: flex;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      z-index: 100;
+      justify-content: space-around;
+      align-items: center;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text3);
+      font-size: 10px;
+      font-weight: 500;
+      gap: 4px;
+      width: 20%;
+      cursor: pointer;
+    }
+    
+    .bottom-nav-item svg { width: 22px; height: 22px; }
+    .bottom-nav-item.active { color: var(--accent); }
+    
+    /* FLOATING ACTION BUTTON */
+    .mobile-fab {
+      display: flex;
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 28px;
+      background: var(--accent);
+      color: white;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 90;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .mobile-fab:active { transform: scale(0.95); }
+    .mobile-fab svg { width: 24px; height: 24px; stroke-width: 2.5; }
+    
+    /* Subject detail tabs for mobile */
+    .subject-tabs {
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 5px;
+    }
+    .subject-tabs .badge {
+      display: inline-block;
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+    
+    /* Add padding to bottom to account for bottom nav */
+    .main { padding-bottom: 70px; }
+  }
+</style>
+<!-- Supabase cloud database SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- PDF.js for document previews -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';</script>
+
+</head>
+<body>
+
+<!-- AUTHENTICATION SCREEN -->
+<div id="auth-screen" style="display:flex; height:100vh; width:100vw; align-items:center; justify-content:center; background:var(--bg);">
+  <div class="card" style="width:420px; max-width:90vw; padding:32px;">
+    <div style="text-align:center; margin-bottom:24px;">
+      <div class="logo-mark" style="margin:0 auto 16px;">AT</div>
+      <div style="font-family:var(--serif); font-size:28px; color:var(--text);">Atlas OS</div>
+      <div style="font-size:13px; color:var(--text3);">Log in to your academic workspace</div>
+    </div>
+    <div id="auth-error" style="display:none; margin-bottom:16px; background:rgba(239,68,68,0.1); color:var(--red); padding:10px; border-radius:var(--radius-sm); font-size:12px; text-align:center;"></div>
+    
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div>
+        <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px; text-transform:uppercase; font-weight:600;">Email</label>
+        <input type="email" id="auth-email" class="inp" placeholder="student@university.edu" />
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px; text-transform:uppercase; font-weight:600;">Password</label>
+        <input type="password" id="auth-password" class="inp" placeholder="••••••••" />
+      </div>
+      
+      <div id="auth-setup-fields" style="display:none; flex-direction:column; gap:14px; margin-top:8px; padding:16px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius-sm);">
+        <div style="font-size:12px; color:var(--accent2); font-weight:600; margin-bottom:4px;">First Time Setup (BYOD)</div>
+        <div>
+          <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px;">Supabase URL</label>
+          <input type="text" id="auth-url" class="inp" placeholder="https://xyz.supabase.co" />
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px;">Supabase Anon Key</label>
+          <input type="password" id="auth-key" class="inp" placeholder="eyJhbGci..." />
+        </div>
+      </div>
+      
+      <button class="btn btn-primary" id="auth-submit-btn" style="width:100%; justify-content:center; padding:12px; margin-top:8px;" onclick="handleAuthSubmit()">Log In</button>
+      
+      <div style="text-align:center; font-size:12px; color:var(--text3); margin-top:8px;">
+        <span id="auth-toggle-text">Don't have an account?</span> 
+        <span style="color:var(--accent2); cursor:pointer;" onclick="toggleAuthMode()" id="auth-toggle-btn">Sign Up & Setup</span>
+      </div>
+    </div>
+  </div>
+</div><div class="app" id="app" style="display:none;">
+  <!-- SIDEBAR BACKDROP FOR MOBILE -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMobileSidebar()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; backdrop-filter:blur(4px);"></div>
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo" onclick="go('dashboard')">
+      <img src="atlas_logo.png" style="width:34px;height:34px;border-radius:10px;object-fit:contain;flex-shrink:0;display:none;" onload="this.style.display='block'; this.nextElementSibling.style.display='none';" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="logo-mark">AT</div>
+      <div>
+        <div class="logo-title">Atlas</div>
+        <div class="logo-sub">Personal Academic OS</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Workspace</div>
+      <div class="nav-item" id="n-dashboard" onclick="go('dashboard')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="1.5"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" id="n-subjects" onclick="go('subjects')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        Subjects
+      </div>
+      <div class="nav-item" id="n-calendar" onclick="go('calendar')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="1.5"/><path stroke-linecap="round" stroke-width="1.5" d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Calendar
+      </div>
+      <div class="nav-item" id="n-tasks" onclick="go('tasks')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4M7 4H4a1 1 0 00-1 1v14a1 1 0 001 1h16a1 1 0 001-1V5a1 1 0 00-1-1h-3"/></svg>
+        Tasks
+        <span class="nav-badge" id="badge-tasks">0</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Library</div>
+      <div class="nav-item" id="n-notes" onclick="go('notes')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        Notes
+      </div>
+      <div class="nav-item" id="n-deadlines" onclick="go('deadlines')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Deadlines
+        <span class="nav-badge" id="badge-deadlines">0</span>
+      </div>
+      <div class="nav-item" id="n-files" onclick="go('files')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+        Files
+      </div>
+      <div class="nav-item" id="n-links" onclick="go('links')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        Link Vault
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <div class="nav-item" id="n-storage" onclick="go('storage')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3" stroke-width="1.5"/><path stroke-linecap="round" stroke-width="1.5" d="M21 5v6a9 3 0 01-18 0V5"/><path stroke-linecap="round" stroke-width="1.5" d="M3 11v6a9 3 0 0018 0v-6"/></svg>
+        Storage
+      </div>
+      <div class="nav-item" id="n-settings" onclick="go('settings')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke-width="1.5"/></svg>
+        Settings
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="go('settings')">
+        <div class="avatar">TR</div>
+        <div>
+          <div class="user-name">Triloch R.</div>
+          <div class="user-role">VIT Chennai · B.Tech DS</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="btn btn-ghost btn-sm menu-btn" onclick="toggleMobileSidebar()" style="display:none; padding:6px; align-items:center; justify-content:center; width:32px; height:32px; flex-shrink:0; border-radius:var(--radius-sm);">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display:block;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="page-title-bar" id="page-title">Dashboard</div>
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color:var(--text3);flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" placeholder="Search files, notes, tasks…" id="gsearch"/>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showModal()">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        New
+      </button>
+    </div>
+    <div class="page-body" id="page-body"></div>
+    
+    <!-- MOBILE FLOATING ACTION BUTTON -->
+    <div class="mobile-fab" onclick="showModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    </div>
+    
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-item active" id="bn-dashboard" onclick="go('dashboard')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="1.5"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="bottom-nav-item" id="bn-subjects" onclick="go('subjects')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>Subjects</span>
+      </div>
+      <div class="bottom-nav-item" id="bn-tasks" onclick="go('tasks')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4M7 4H4a1 1 0 00-1 1v14a1 1 0 001 1h16a1 1 0 001-1V5a1 1 0 00-1-1h-3"/></svg>
+        <span>Tasks</span>
+      </div>
+      <div class="bottom-nav-item" id="bn-files" onclick="go('files')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+        <span>Library</span>
+      </div>
+      <div class="bottom-nav-item" id="bn-settings" onclick="go('settings')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke-width="1.5"/></svg>
+        <span>Settings</span>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="ob-overlay" id="onboard" style="display:none">
+  <div class="ob-card">
+    <div class="ob-step">Step 1 of 2 · Semester Setup</div>
+    <div class="ob-title">Welcome to <em style="color:var(--accent2);font-style:italic">Atlas</em></div>
+    <div class="ob-sub">Let's build your academic workspace. Select your semester and subjects to get started.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;" id="ob-semesters">
+      <div class="subj-tag" onclick="selectObSem(this)">Semester 1</div>
+      <div class="subj-tag" onclick="selectObSem(this)">Semester 2</div>
+      <div class="subj-tag" onclick="selectObSem(this)">Semester 3</div>
+      <div class="subj-tag sel" onclick="selectObSem(this)">✓ Semester 4</div>
+    </div>
+    <div style="margin-bottom:20px;">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;font-weight:500;">Your subjects this semester:</div>
+      <div id="ob-subjects">
+        <span class="subj-tag sel" onclick="toggleObSubj(this)">✓ DSA</span>
+        <span class="subj-tag sel" onclick="toggleObSubj(this)">✓ DBMS</span>
+        <span class="subj-tag sel" onclick="toggleObSubj(this)">✓ Statistics</span>
+        <span class="subj-tag sel" onclick="toggleObSubj(this)">✓ Machine Learning</span>
+        <span class="subj-tag sel" onclick="toggleObSubj(this)">✓ Calculus</span>
+        <span class="subj-tag sel" onclick="toggleObSubj(this)">✓ Deep Learning</span>
+        <span class="subj-tag" onclick="addObSubj(this)">+ Add subject</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:11px;" onclick="completeOnboarding()">Create My Workspace →</button>
+  </div>
+</div>
+
+<!-- QUICK ADD MODAL WITH MULTIPLE INPUT FORMS -->
+<div class="modal-bg" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content">
+    
+    <!-- SELECT QUICK ADD TYPE -->
+    <div id="qa-select-view">
+      <div class="modal-title">Quick Add</div>
+      <div class="modal-sub">What would you like to create?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+        <div class="card" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;" onclick="showQAForm('file')">
+          <div style="width:36px;height:36px;border-radius:8px;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">📄</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);">Upload File</div><div style="font-size:11px;color:var(--text3);">PDF, PPTX, DOCX, ZIP</div></div>
+        </div>
+        <div class="card" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;" onclick="showQAForm('note')">
+          <div style="width:36px;height:36px;border-radius:8px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">📝</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);">Create Note</div><div style="font-size:11px;color:var(--text3);">Rich text editor</div></div>
+        </div>
+        <div class="card" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;" onclick="showQAForm('task')">
+          <div style="width:36px;height:36px;border-radius:8px;background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">✅</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);">Add Task</div><div style="font-size:11px;color:var(--text3);">Track your progress</div></div>
+        </div>
+        <div class="card" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;" onclick="showQAForm('deadline')">
+          <div style="width:36px;height:36px;border-radius:8px;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">⏰</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);">Set Deadline</div><div style="font-size:11px;color:var(--text3);">Never miss a date</div></div>
+        </div>
+        <div class="card" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;" onclick="showQAForm('link')">
+          <div style="width:36px;height:36px;border-radius:8px;background:rgba(20,184,166,0.12);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🔗</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);">Save Link</div><div style="font-size:11px;color:var(--text3);">YouTube, GitHub, papers</div></div>
+        </div>
+        <div class="card" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;" onclick="showQAForm('subject')">
+          <div style="width:36px;height:36px;border-radius:8px;background:rgba(139,92,246,0.12);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">📚</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);">New Subject</div><div style="font-size:11px;color:var(--text3);">Add to semester</div></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Cancel</button>
+    </div>
+
+    <!-- FILE UPLOAD FORM -->
+    <div id="qa-form-file" style="display:none;">
+      <div class="modal-title">Upload File</div>
+      <div class="modal-sub">Select a document to upload (Stored offline in IndexedDB).</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Select File</label>
+          <input type="file" id="f-file-input" class="inp" onchange="autoFillFileName()" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">File Name Display</label>
+          <input type="text" class="inp" id="f-file-name" placeholder="File name will auto-populate..." />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Subject</label>
+          <select class="inp" id="f-file-subject"></select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">File Extension / Type</label>
+          <select class="inp" id="f-file-type">
+            <option value="pdf">PDF</option>
+            <option value="pptx">PPTX (PowerPoint)</option>
+            <option value="docx">DOCX (Word)</option>
+            <option value="zip">ZIP (Archive)</option>
+            <option value="png">PNG (Image)</option>
+            <option value="jpg">JPG (Image)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="backToQASelect()">Back</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="submitFileForm()">Upload</button>
+      </div>
+    </div>
+
+    <!-- NOTE FORM -->
+    <div id="qa-form-note" style="display:none;">
+      <div class="modal-title">Create Note</div>
+      <div class="modal-sub">Write notes for your studies.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Note Title</label>
+          <input type="text" class="inp" id="f-note-title" placeholder="e.g. Normal Forms in DBMS" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Content Preview</label>
+          <textarea class="inp" id="f-note-preview" rows="3" placeholder="Brief summary or content of the note..." style="resize:vertical;font-family:inherit;"></textarea>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Subject</label>
+          <select class="inp" id="f-note-subject"></select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Tags (comma separated)</label>
+          <input type="text" class="inp" id="f-note-tags" placeholder="e.g. database, design, theory" />
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="backToQASelect()">Back</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="submitNoteForm()">Save Note</button>
+      </div>
+    </div>
+
+    <!-- TASK FORM -->
+    <div id="qa-form-task" style="display:none;">
+      <div class="modal-title">Add Task</div>
+      <div class="modal-sub">Set up a task to track your work.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Task Title</label>
+          <input type="text" class="inp" id="f-task-title" placeholder="e.g. Complete Lab Sheet 2" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Description</label>
+          <input type="text" class="inp" id="f-task-desc" placeholder="Details or sub-steps" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Subject</label>
+          <select class="inp" id="f-task-subject"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Priority</label>
+            <select class="inp" id="f-task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Due Date</label>
+            <input type="text" class="inp" id="f-task-due" placeholder="e.g. Jun 15" />
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="backToQASelect()">Back</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="submitTaskForm()">Add Task</button>
+      </div>
+    </div>
+
+    <!-- DEADLINE FORM -->
+    <div id="qa-form-deadline" style="display:none;">
+      <div class="modal-title">Set Deadline</div>
+      <div class="modal-sub">Add academic deadlines (exams, projects, assignments).</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Deadline Name</label>
+          <input type="text" class="inp" id="f-dl-title" placeholder="e.g. ML Midterm Exam" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Notes / Instructions</label>
+          <input type="text" class="inp" id="f-dl-notes" placeholder="e.g. Chapters 1-4, closed book" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Subject</label>
+          <select class="inp" id="f-dl-subject"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Category</label>
+            <select class="inp" id="f-dl-cat">
+              <option value="exam">Exam</option>
+              <option value="project">Project</option>
+              <option value="assignment">Assignment</option>
+              <option value="event">Event</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Priority</label>
+            <select class="inp" id="f-dl-priority">
+              <option value="medium">Medium</option>
+              <option value="high" selected>High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Due Day (Number)</label>
+            <input type="number" class="inp" id="f-dl-day" min="1" max="31" placeholder="e.g. 14" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Due Month (Abbr)</label>
+            <input type="text" class="inp" id="f-dl-month" placeholder="e.g. Jun" />
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="backToQASelect()">Back</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="submitDeadlineForm()">Set Deadline</button>
+      </div>
+    </div>
+
+    <!-- LINK FORM -->
+    <div id="qa-form-link" style="display:none;">
+      <div class="modal-title">Save Link</div>
+      <div class="modal-sub">Save online resources and research papers.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Title</label>
+          <input type="text" class="inp" id="f-link-title" placeholder="e.g. Stanford lecture notes on SVM" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">URL</label>
+          <input type="text" class="inp" id="f-link-url" placeholder="e.g. stanford.edu/svm.html" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Description</label>
+          <input type="text" class="inp" id="f-link-desc" placeholder="Brief explanation of the link" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Subject</label>
+          <select class="inp" id="f-link-subject"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Emoji Icon</label>
+            <input type="text" class="inp" id="f-link-emoji" placeholder="e.g. 📖, ▶️, 🔗" value="🔗" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Tags (comma separated)</label>
+            <input type="text" class="inp" id="f-link-tags" placeholder="e.g. youtube, theory" />
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="backToQASelect()">Back</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="submitLinkForm()">Save Link</button>
+      </div>
+    </div>
+
+    <!-- SUBJECT FORM -->
+    <div id="qa-form-subject" style="display:none;">
+      <div class="modal-title">New Subject</div>
+      <div class="modal-sub">Add a new course to your semester.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Subject Name</label>
+          <input type="text" class="inp" id="f-sub-name" placeholder="e.g. Natural Language Processing" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Description</label>
+          <input type="text" class="inp" id="f-sub-desc" placeholder="e.g. Text processing and model training" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Emoji Icon</label>
+            <input type="text" class="inp" id="f-sub-emoji" placeholder="e.g. 💬, 💻" value="📚" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Accent Theme Color</label>
+            <select class="inp" id="f-sub-color">
+              <option value="#6366f1">Indigo (Indigo)</option>
+              <option value="#8b5cf6">Violet (Purple)</option>
+              <option value="#ec4899">Pink</option>
+              <option value="#10b981">Green (Emerald)</option>
+              <option value="#f59e0b">Amber</option>
+              <option value="#ef4444">Red</option>
+              <option value="#14b8a6">Teal</option>
+              <option value="#3b82f6">Blue</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="backToQASelect()">Back</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="submitSubjectForm()">Create Subject</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FULLSCREEN FILE PREVIEW MODAL -->
+<div id="file-preview-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; flex-direction:column; backdrop-filter:blur(8px);">
+  <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 24px; background:rgba(0,0,0,0.5); color:white;">
+    <div id="preview-title" style="font-weight:600; font-size:16px;">File Preview</div>
+    <div style="display:flex; gap:12px;">
+      <a id="preview-download-btn" href="#" target="_blank" style="color:white; text-decoration:none; padding:6px 12px; background:rgba(255,255,255,0.1); border-radius:4px; font-size:13px;">Download</a>
+      <button onclick="closeFilePreview()" style="background:none; border:none; color:white; font-size:24px; cursor:pointer;">&times;</button>
+    </div>
+  </div>
+  <div id="preview-content" style="flex:1; display:flex; justify-content:center; align-items:center; overflow:auto; padding:20px;">
+    <!-- Rendered content goes here -->
+  </div>
+</div>
+
+<script>
+// ─── INITIAL SYSTEM STATE DEFAULTS ────────────────────────────────
+const defaultData = {
+  subjects: [],
+  files: [],
+  notes: [],
+  tasks: [],
+  deadlines: [],
+  links: [],
+  activity: [],
+  quotes: [
+    '"The expert in anything was once a beginner." — Helen Hayes',
+    '"Success is the sum of small efforts, repeated day in and day out." — Robert Collier',
+    '"An investment in knowledge pays the best interest." — Benjamin Franklin',
+    '"It does not matter how slowly you go as long as you do not stop." — Confucius',
+    '"The beautiful thing about learning is nobody can take it away from you." — B.B. King',
+  ],
+  settings: {
+    workspaceName: "Triloch's Atlas OS",
+    semester: "Semester 4",
+    darkMode: true,
+    systemTheme: false,
+    accentColor: "#6366f1",
+    supabaseUrl: "",
+    supabaseKey: "",
+    reminders: {
+      deadlines: true,
+      quotes: true,
+      tasks: false
+    },
+    user: {
+      name: "Triloch R.",
+      email: "triloch@vit.ac.in",
+      role: "VIT Chennai · B.Tech DS"
+    }
+  }
+};
+
+let D = null;
+let supabaseClient = null;
+let authUser = null;
+
+// Initialize Supabase if credentials are provided
+function initSupabase() {
+  const url = localStorage.getItem('supabaseUrl');
+  const key = localStorage.getItem('supabaseKey');
+  if (url && key) {
+    try {
+      supabaseClient = supabase.createClient(url, key);
+      console.log('Supabase connected successfully!');
+      return true;
+    } catch (e) {
+      console.error('Failed to initialize Supabase connection:', e);
+      supabaseClient = null;
+    }
+  }
+  return false;
+}
+
+// ─── AUTHENTICATION ─────────────────────────────────────────────
+async function checkAuth() {
+  if (!initSupabase()) return false;
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (data.session) {
+    authUser = data.session.user;
+    return true;
+  }
+  return false;
+}
+
+// ─── STATE ──────────────────────────────────────────────────────
+let page = 'dashboard', activeSub = null, subTab = 'overview', fileTab = 'all';
+let calMonth = new Date().getMonth();
+let calYear = new Date().getFullYear();
+
+// ─── COLORS ─────────────────────────────────────────────────────
+const SC = {dsa:'#6366f1',dbms:'#10b981',stats:'#f59e0b',ml:'#ec4899',calc:'#14b8a6',dl:'#8b5cf6'};
+function sc(id){
+  const s = D.subjects.find(x => x.id === id);
+  if (s && s.color) return s.color;
+  return SC[id] || D.settings.accentColor || '#6366f1';
+}
+
+function sbadge(id){
+  const s=D.subjects.find(x=>x.id===id);
+  if(!s) return '';
+  return `<span class="badge" style="background:${sc(id)}18;color:${sc(id)};font-size:10px;">${s.name}</span>`;
+}
+
+function pbadge(p){
+  const m={low:'b-gray',medium:'b-teal',high:'b-amber',critical:'b-red'};
+  return `<span class="badge ${m[p]||'b-gray'}">${p}</span>`;
+}
+
+function catbadge(c){
+  const m={exam:'b-red',project:'b-violet',assignment:'b-amber',event:'b-teal'};
+  return `<span class="badge ${m[c]||'b-gray'}">${c}</span>`;
+}
+
+function getGreeting() {
+  const hr = new Date().getHours();
+  if (hr >= 5 && hr < 12) return 'Good morning';
+  if (hr >= 12 && hr < 17) return 'Good afternoon';
+  if (hr >= 17 && hr < 22) return 'Good evening';
+  return 'Good night';
+}
+
+// ─── AUTHENTICATION LOGIC ─────────────────────────────────────────
+let isLoginMode = true;
+
+function toggleAuthMode() {
+  isLoginMode = !isLoginMode;
+  document.getElementById('auth-setup-fields').style.display = isLoginMode ? 'none' : 'flex';
+  document.getElementById('auth-submit-btn').innerText = isLoginMode ? 'Log In' : 'Setup Workspace';
+  document.getElementById('auth-toggle-text').innerText = isLoginMode ? "Don't have an account?" : "Already configured?";
+  document.getElementById('auth-toggle-btn').innerText = isLoginMode ? "Sign Up & Setup" : "Log in to existing";
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.innerText = msg;
+  el.style.display = 'block';
+}
+
+async function handleAuthSubmit() {
+  const email = document.getElementById('auth-email').value;
+  const password = document.getElementById('auth-password').value;
+  const btn = document.getElementById('auth-submit-btn');
+  
+  if (!email || !password) return showAuthError("Email and password are required.");
+  
+  btn.innerText = "Authenticating...";
+  btn.disabled = true;
+
+  try {
+    if (isLoginMode) {
+      if (!initSupabase()) throw new Error("Supabase is not configured on this device. Please use 'Sign Up & Setup' to connect your database first.");
+      
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      
+      authUser = data.user;
+      await finishAuthSuccess();
+    } else {
+      const url = document.getElementById('auth-url').value;
+      const key = document.getElementById('auth-key').value;
+      if (!url || !key) throw new Error("Supabase URL and Anon Key are required for setup.");
+      
+      localStorage.setItem('supabaseUrl', url.trim());
+      localStorage.setItem('supabaseKey', key.trim());
+      
+      if (!initSupabase()) throw new Error("Invalid Supabase credentials.");
+      
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) throw error;
+      
+      authUser = data.user;
+      await finishAuthSuccess();
+    }
+  } catch (err) {
+    showAuthError(err.message);
+  } finally {
+    btn.innerText = isLoginMode ? 'Log In' : 'Setup Workspace';
+    btn.disabled = false;
+  }
+}
+
+async function finishAuthSuccess() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  
+  // Update UI with user info
+  if (authUser) {
+    D.settings.user.email = authUser.email;
+    const nameStr = authUser.email.split('@')[0];
+    D.settings.user.name = nameStr.charAt(0).toUpperCase() + nameStr.slice(1);
+    
+    // Fetch profile if exists
+    const { data: prof } = await supabaseClient.from('profiles').select('*').eq('id', authUser.id).single();
+    if (prof) {
+      if (prof.workspace_name) D.settings.workspaceName = prof.workspace_name;
+      if (prof.semester) D.settings.semester = prof.semester;
+    }
+  }
+  
+  await loadCloudData();
+  
+  // Show Onboarding if no subjects exist
+  if (!D.subjects || D.subjects.length === 0) {
+    document.getElementById('onboard').style.display = 'flex';
+  } else {
+    document.getElementById('onboard').style.display = 'none';
+  }
+  
+  applyTheme();
+  initUserCard();
+  go('dashboard');
+}
+
+// ─── CLOUD DATA LOAD ────────────────────────────────────────────
+async function loadCloudData() {
+  if (!supabaseClient || !authUser) return;
+  try {
+    // Parallel fetch all data from Supabase
+    const [subRes, noteRes, taskRes, dlRes, linkRes, fileRes, actRes] = await Promise.all([
+      supabaseClient.from('subjects').select('*').order('created_at', { ascending: true }),
+      supabaseClient.from('notes').select('*').order('updated_at', { ascending: false }),
+      supabaseClient.from('tasks').select('*').order('created_at', { ascending: false }),
+      supabaseClient.from('deadlines').select('*').order('created_at', { ascending: true }),
+      supabaseClient.from('links').select('*').order('created_at', { ascending: false }),
+      supabaseClient.from('files').select('*').order('created_at', { ascending: false }),
+      supabaseClient.from('activity').select('*').order('created_at', { ascending: false }).limit(20)
+    ]);
+    
+    D.subjects = (subRes.data || []).map(x => ({ ...x, desc: x.description }));
+    D.notes = (noteRes.data || []).map(x => ({ ...x, subject: x.subject_id, date: x.created_at ? new Date(x.created_at).toLocaleDateString() : 'Just now' }));
+    D.tasks = (taskRes.data || []).map(x => ({ ...x, subject: x.subject_id, desc: x.description, due: x.due_date, done: x.status === 'done' }));
+    D.deadlines = (dlRes.data || []).map(x => ({ ...x, subject: x.subject_id, day: x.due_day, month: x.due_month, cat: x.category }));
+    D.links = (linkRes.data || []).map(x => ({ ...x, subject: x.subject_id, desc: x.description }));
+    D.files = (fileRes.data || []).map(x => ({ ...x, subject: x.subject_id, type: x.file_type, size: x.size_str, date: x.created_at ? new Date(x.created_at).toLocaleDateString() : 'Just now' }));
+    D.activity = actRes.data || [];
+    
+  } catch (err) {
+    console.error("Failed to load cloud data:", err);
+  }
+}
+
+// ─── INITIALIZATION ─────────────────────────────────────────────
+async function loadState() {
+  D = JSON.parse(JSON.stringify(defaultData));
+  
+  const isAuthenticated = await checkAuth();
+  
+  if (isAuthenticated) {
+    await finishAuthSuccess();
+  } else {
+    // Show auth screen, wait for user input
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+}
+
+async function saveState() {
+  if (!supabaseClient || !authUser) return;
+  try {
+    // Only settings like workspaceName and semester are stored in profiles now.
+    // The rest of the D object is synced via individual CRUD operations.
+    const { error } = await supabaseClient
+      .from('profiles')
+      .update({
+        workspace_name: D.settings.workspaceName,
+        semester: D.settings.semester
+      })
+      .eq('id', authUser.id);
+      
+    if (error) console.error('Supabase profile sync error:', error);
+  } catch (err) {
+    console.error('Error saving settings:', err);
+  }
+}
+
+function addActivity(icon, text, time) {
+  const bgMap = {
+    '📄': 'rgba(99,102,241,0.12)',
+    '📝': 'rgba(16,185,129,0.12)',
+    '✅': 'rgba(245,158,11,0.12)',
+    '⏰': 'rgba(239,68,68,0.12)',
+    '🔗': 'rgba(236,72,153,0.12)',
+    '📚': 'rgba(139,92,246,0.12)'
+  };
+  D.activity.unshift({
+    icon: icon,
+    text: text,
+    time: time || 'Just now',
+    bg: bgMap[icon] || 'var(--bg4)'
+  });
+  if (D.activity.length > 15) {
+    D.activity.pop();
+  }
+}
+
+// ─── THEME MANAGER ──────────────────────────────────────────────
+function applyTheme() {
+  const root = document.documentElement;
+  const color = D.settings.accentColor || '#6366f1';
+  
+  const colorMaps = {
+    '#6366f1': { accent2: '#818cf8', accent3: '#4f46e5' }, // Indigo
+    '#8b5cf6': { accent2: '#a78bfa', accent3: '#7c3aed' }, // Violet
+    '#ec4899': { accent2: '#f472b6', accent3: '#db2777' }, // Pink
+    '#10b981': { accent2: '#34d399', accent3: '#059669' }, // Green
+    '#f59e0b': { accent2: '#fbbf24', accent3: '#d97706' }, // Amber
+    '#ef4444': { accent2: '#f87171', accent3: '#dc2626' }, // Red
+    '#14b8a6': { accent2: '#2dd4bf', accent3: '#0d9488' }, // Teal
+    '#3b82f6': { accent2: '#60a5fa', accent3: '#2563eb' }  // Blue
+  };
+  
+  const map = colorMaps[color] || { accent2: color, accent3: color };
+  root.style.setProperty('--accent', color);
+  root.style.setProperty('--accent2', map.accent2);
+  root.style.setProperty('--accent3', map.accent3);
+
+  if (D.settings.darkMode) {
+    root.style.setProperty('--bg', '#0a0c11');
+    root.style.setProperty('--bg2', '#111520');
+    root.style.setProperty('--bg3', '#171c2a');
+    root.style.setProperty('--bg4', '#1f2638');
+    root.style.setProperty('--surface', '#1a2035');
+    root.style.setProperty('--border', 'rgba(255,255,255,0.07)');
+    root.style.setProperty('--border2', 'rgba(255,255,255,0.13)');
+    root.style.setProperty('--text', '#e8ecf4');
+    root.style.setProperty('--text2', '#9ba4c0');
+    root.style.setProperty('--text3', '#626b8a');
+  } else {
+    root.style.setProperty('--bg', '#f5f7fa');
+    root.style.setProperty('--bg2', '#ffffff');
+    root.style.setProperty('--bg3', '#edf2f7');
+    root.style.setProperty('--bg4', '#e2e8f0');
+    root.style.setProperty('--surface', '#ffffff');
+    root.style.setProperty('--border', 'rgba(0,0,0,0.08)');
+    root.style.setProperty('--border2', 'rgba(0,0,0,0.15)');
+    root.style.setProperty('--text', '#1e293b');
+    root.style.setProperty('--text2', '#4a5568');
+    root.style.setProperty('--text3', '#718096');
+  }
+}
+
+// ─── ONBOARDING CONTROLS ────────────────────────────────────────
+let selectedObSem = 'Semester 4';
+function selectObSem(el) {
+  document.querySelectorAll('#ob-semesters .subj-tag').forEach(tag => {
+    tag.classList.remove('sel');
+    if (tag.textContent.startsWith('✓ ')) {
+      tag.textContent = tag.textContent.slice(2);
+    }
+  });
+  el.classList.add('sel');
+  if (!el.textContent.startsWith('✓ ')) {
+    el.textContent = '✓ ' + el.textContent;
+  }
+  selectedObSem = el.textContent.replace('✓ ', '').trim();
+}
+
+function toggleObSubj(el) {
+  el.classList.toggle('sel');
+  if (el.classList.contains('sel')) {
+    if (!el.textContent.startsWith('✓ ')) el.textContent = '✓ ' + el.textContent;
+  } else {
+    if (el.textContent.startsWith('✓ ')) el.textContent = el.textContent.slice(2);
+  }
+}
+
+function addObSubj(el) {
+  const name = prompt("Enter subject name:");
+  if (name) {
+    const span = document.createElement('span');
+    span.className = 'subj-tag sel';
+    span.textContent = '✓ ' + name;
+    span.onclick = function() { toggleObSubj(this); };
+    el.parentNode.insertBefore(span, el);
+  }
+}
+
+async function completeOnboarding() {
+  const subTags = document.querySelectorAll('#ob-subjects .subj-tag.sel');
+  const selectedSubjects = Array.from(subTags).map(tag => tag.textContent.replace('✓ ', '').trim());
+
+  const subjectMetadata = {
+    'DSA': { name: 'DSA', desc: 'Data Structures & Algorithms', emoji: '🌲', color: '#6366f1' },
+    'DBMS': { name: 'DBMS', desc: 'Database Management Systems', emoji: '🗄️', color: '#10b981' },
+    'Statistics': { name: 'Statistics', desc: 'Probability & Statistics', emoji: '📊', color: '#f59e0b' },
+    'Machine Learning': { name: 'Machine Learning', desc: 'ML Algorithms & Practice', emoji: '🤖', color: '#ec4899' },
+    'Calculus': { name: 'Calculus', desc: 'Multivariable Calculus', emoji: '∫', color: '#14b8a6' },
+    'Deep Learning': { name: 'Deep Learning', desc: 'Neural Networks & DL', emoji: '🧠', color: '#8b5cf6' }
+  };
+
+  const newSubjects = [];
+  selectedSubjects.forEach(name => {
+    const meta = subjectMetadata[name];
+    if (meta) {
+      newSubjects.push({ owner_id: authUser.id, name: meta.name, description: meta.desc, emoji: meta.emoji, color: meta.color });
+    } else if (name !== '+ Add subject') {
+      newSubjects.push({ owner_id: authUser.id, name: name, description: name + ' Course', emoji: '📚', color: '#6366f1' });
+    }
+  });
+
+  try {
+    const { data, error } = await supabaseClient.from('subjects').insert(newSubjects).select();
+    if (error) throw error;
+    D.subjects = data.map(x => ({ ...x, desc: x.description }));
+    
+    D.settings.semester = selectedObSem;
+    await saveState(); // Saves profile settings
+    
+    addActivity('🚀', 'Initialized Atlas workspace!', 'Just now');
+    document.getElementById('onboard').style.display = 'none';
+    initUserCard();
+    go('dashboard');
+  } catch (err) {
+    alert("Failed to create subjects: " + err.message);
+  }
+}
+
+// ─── SETTINGS ACTIONS ───────────────────────────────────────────
+function toggleSetting(key, elementId) {
+  const el = document.getElementById(elementId);
+  if (el) {
+    el.classList.toggle('on');
+    D.settings[key] = el.classList.contains('on');
+    applyTheme();
+    saveState();
+  }
+}
+
+function toggleReminder(key, elementId) {
+  const el = document.getElementById(elementId);
+  if (el) {
+    el.classList.toggle('on');
+    D.settings.reminders[key] = el.classList.contains('on');
+    saveState();
+  }
+}
+
+function setAccentColor(color) {
+  D.settings.accentColor = color;
+  applyTheme();
+  saveState();
+  render();
+}
+
+async function saveAllSettings() {
+  const name = document.getElementById('s-ws-name').value.trim();
+  const semester = document.getElementById('s-semester').value.trim();
+  const userName = document.getElementById('s-user-name').value.trim();
+  const userEmail = document.getElementById('s-user-email').value.trim();
+  const userRole = document.getElementById('s-user-role').value.trim();
+  
+  const sbUrl = document.getElementById('s-sb-url').value.trim();
+  const sbKey = document.getElementById('s-sb-key').value.trim();
+
+  const credsChanged = (D.settings.supabaseUrl !== sbUrl || D.settings.supabaseKey !== sbKey);
+
+  D.settings.workspaceName = name;
+  D.settings.semester = semester;
+  D.settings.user.name = userName;
+  D.settings.user.email = userEmail;
+  D.settings.user.role = userRole;
+  D.settings.supabaseUrl = sbUrl;
+  D.settings.supabaseKey = sbKey;
+
+  if (credsChanged) {
+    initSupabase();
+  }
+
+  await saveState();
+  initUserCard();
+  alert('Settings saved successfully!');
+  go('dashboard');
+}
+
+async function testSupabaseConnection() {
+  const url = document.getElementById('s-sb-url').value.trim();
+  const key = document.getElementById('s-sb-key').value.trim();
+  
+  if (!url || !key) {
+    alert('Please fill out both the Supabase URL and Anon Key to test.');
+    return;
+  }
+  
+  try {
+    const tempClient = supabase.createClient(url, key);
+    const { data, error } = await tempClient.from('academiq_state').select('key').limit(1);
+    
+    if (error) {
+      if (error.code === 'PGRST116' || error.message.includes('relation "public.academiq_state" does not exist')) {
+        alert('Connected to Supabase, but the table "academiq_state" was not found in your public schema. Please create it in your SQL Editor!');
+      } else {
+        throw error;
+      }
+    } else {
+      alert('Supabase connected successfully! Table structure validated.');
+    }
+  } catch (err) {
+    alert('Connection failed: ' + err.message);
+  }
+}
+
+async function syncDataToSupabase() {
+  if (!supabaseClient) {
+    alert('Please save your Supabase URL and Key in Settings first.');
+    return;
+  }
+  
+  const syncBtn = document.querySelector('.settings-sec button[onclick="syncDataToSupabase()"]');
+  const originalText = syncBtn.textContent;
+  syncBtn.textContent = 'Syncing...';
+  syncBtn.disabled = true;
+  
+  try {
+    const { error } = await supabaseClient
+      .from('academiq_state')
+      .upsert({ key: 'settings', state_data: D });
+      
+    if (error) throw error;
+    
+    alert('Local state successfully synchronized with Supabase Cloud!');
+  } catch (err) {
+    alert('Synchronization failed: ' + err.message);
+  } finally {
+    syncBtn.textContent = originalText;
+    syncBtn.disabled = false;
+  }
+}
+
+function exportAllData() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(D, null, 2));
+  const downloadAnchor = document.createElement('a');
+  downloadAnchor.setAttribute("href", dataStr);
+  downloadAnchor.setAttribute("download", "academiq_backup.json");
+  document.body.appendChild(downloadAnchor);
+  downloadAnchor.click();
+  downloadAnchor.remove();
+}
+
+async function resetState() {
+  localStorage.removeItem('academiq_state');
+  await db.state.clear();
+  await db.files_content.clear();
+  D = JSON.parse(JSON.stringify(defaultData));
+  await saveState();
+  document.getElementById('onboard').style.display = 'flex';
+  initUserCard();
+  go('dashboard');
+}
+
+// ─── MODAL CONTROLS ─────────────────────────────────────────────
+function showModal() {
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+  backToQASelect();
+}
+
+function showQAForm(type) {
+  document.getElementById('qa-select-view').style.display = 'none';
+  ['file', 'note', 'task', 'deadline', 'link', 'subject'].forEach(f => {
+    document.getElementById('qa-form-' + f).style.display = 'none';
+  });
+  
+  populateSubjectSelects();
+  document.getElementById('qa-form-' + type).style.display = 'block';
+  
+  if (type === 'deadline') {
+    const now = new Date();
+    document.getElementById('f-dl-day').value = now.getDate();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    document.getElementById('f-dl-month').value = months[now.getMonth()];
+  }
+}
+
+function showQAFormDirect(type) {
+  showModal();
+  showQAForm(type);
+}
+
+function backToQASelect() {
+  ['file', 'note', 'task', 'deadline', 'link', 'subject'].forEach(f => {
+    document.getElementById('qa-form-' + f).style.display = 'none';
+  });
+  document.getElementById('qa-select-view').style.display = 'block';
+}
+
+function populateSubjectSelects() {
+  const selects = ['f-file-subject', 'f-note-subject', 'f-task-subject', 'f-dl-subject', 'f-link-subject'];
+  selects.forEach(sid => {
+    const el = document.getElementById(sid);
+    if (el) {
+      if (D.subjects.length === 0) {
+        el.innerHTML = '<option value="">(No subjects created yet)</option>';
+      } else {
+        el.innerHTML = D.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      }
+    }
+  });
+}
+
+function autoFillFileName() {
+  const fileInput = document.getElementById('f-file-input');
+  const nameInput = document.getElementById('f-file-name');
+  const typeSelect = document.getElementById('f-file-type');
+  if (fileInput.files.length > 0) {
+    const file = fileInput.files[0];
+    nameInput.value = file.name;
+    const ext = file.name.split('.').pop().toLowerCase();
+    
+    for (let i = 0; i < typeSelect.options.length; i++) {
+      if (typeSelect.options[i].value === ext) {
+        typeSelect.selectedIndex = i;
+        break;
+      }
+    }
+  }
+}
+
+// ─── CRUD FORM SUBMISSIONS ──────────────────────────────────────
+async function submitFileForm() {
+  const fileInput = document.getElementById('f-file-input');
+  const name = document.getElementById('f-file-name').value.trim();
+  const subject = document.getElementById('f-file-subject').value;
+  const type = document.getElementById('f-file-type').value;
+
+  if (fileInput.files.length === 0) {
+    alert('Please select a file.');
+    return;
+  }
+  if (!name || !subject) {
+    alert('Please provide a name and select a subject.');
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const fileId = Date.now();
+  const fileSizeStr = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+  
+  const uploadBtn = document.querySelector('#qa-form-file .btn-primary');
+  const originalText = uploadBtn.textContent;
+  uploadBtn.textContent = 'Uploading...';
+  uploadBtn.disabled = true;
+
+  try {
+    const filePath = `${authUser.id}/${subject}/${fileId}_${file.name}`;
+    const { data: uploadData, error: uploadError } = await supabaseClient.storage
+      .from('atlas-files')
+      .upload(filePath, file);
+    
+    if (uploadError) throw uploadError;
+    
+    const { data: urlData } = supabaseClient.storage
+      .from('atlas-files')
+      .getPublicUrl(filePath);
+      
+    const emojiMap = { pdf: '📄', pptx: '📊', docx: '📝', zip: '📦', png: '🖼️', jpg: '🖼️' };
+    
+    const newFile = {
+      owner_id: authUser.id,
+      subject_id: subject,
+      name: name,
+      file_type: type,
+      size_str: fileSizeStr,
+      emoji: emojiMap[type] || '📄',
+      url: urlData.publicUrl,
+      path: filePath
+    };
+
+    const { data, error } = await supabaseClient.from('files').insert([newFile]).select().single();
+    if (error) throw error;
+
+    D.files.unshift({ ...data, subject: data.subject_id, type: data.file_type, size: data.size_str, date: 'Just now' });
+    addActivity('📄', `Uploaded "${name}"`, 'Just now');
+    closeModal();
+    go('files');
+  } catch (err) {
+    alert('Upload failed: ' + err.message);
+  } finally {
+    uploadBtn.textContent = originalText;
+    uploadBtn.disabled = false;
+  }
+}
+
+async function submitNoteForm() {
+  const title = document.getElementById('f-note-title').value.trim();
+  const preview = document.getElementById('f-note-preview').value.trim();
+  const subject = document.getElementById('f-note-subject').value;
+  const tagsStr = document.getElementById('f-note-tags').value.trim();
+
+  if (!title || !preview || !subject) {
+    alert('Please fill out title, content, and select a subject.');
+    return;
+  }
+
+  const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()) : [];
+  const newNote = {
+    owner_id: authUser.id,
+    subject_id: subject,
+    title: title,
+    preview: preview,
+    content: preview, // In V2, content is separate, but we start with preview as content
+    tags: tags
+  };
+
+  try {
+    const { data, error } = await supabaseClient.from('notes').insert([newNote]).select().single();
+    if (error) throw error;
+    
+    D.notes.unshift({ ...data, subject: data.subject_id, date: 'Just now' });
+    addActivity('📝', `Created note "${title}"`, 'Just now');
+    closeModal();
+    go('notes');
+  } catch (err) {
+    alert("Failed to create note: " + err.message);
+  }
+}
+
+async function submitTaskForm() {
+  const title = document.getElementById('f-task-title').value.trim();
+  const desc = document.getElementById('f-task-desc').value.trim();
+  const subject = document.getElementById('f-task-subject').value;
+  const priority = document.getElementById('f-task-priority').value;
+  const due = document.getElementById('f-task-due').value.trim() || null;
+
+  if (!title || !subject) {
+    alert('Please enter a task title and select a subject.');
+    return;
+  }
+
+  const newTask = {
+    owner_id: authUser.id,
+    subject_id: subject,
+    title: title,
+    description: desc,
+    priority: priority,
+    due_date: due,
+    status: 'pending'
+  };
+
+  try {
+    const { data, error } = await supabaseClient.from('tasks').insert([newTask]).select().single();
+    if (error) throw error;
+    
+    D.tasks.unshift({ ...data, subject: data.subject_id, desc: data.description, due: data.due_date, done: false });
+    addActivity('✅', `Added task "${title}"`, 'Just now');
+    closeModal();
+    go('tasks');
+  } catch (err) {
+    alert("Failed to add task: " + err.message);
+  }
+}
+
+async function submitDeadlineForm() {
+  const title = document.getElementById('f-dl-title').value.trim();
+  const notes = document.getElementById('f-dl-notes').value.trim();
+  const subject = document.getElementById('f-dl-subject').value;
+  const cat = document.getElementById('f-dl-cat').value;
+  const priority = document.getElementById('f-dl-priority').value;
+  const day = document.getElementById('f-dl-day').value.trim();
+  const month = document.getElementById('f-dl-month').value.trim();
+
+  if (!title || !day || !month || !subject) {
+    alert('Please enter a title, day, month, and subject.');
+    return;
+  }
+
+  const newDL = {
+    owner_id: authUser.id,
+    subject_id: subject,
+    title: title,
+    notes: notes,
+    category: cat,
+    priority: priority,
+    due_day: parseInt(day),
+    due_month: month
+  };
+
+  try {
+    const { data, error } = await supabaseClient.from('deadlines').insert([newDL]).select().single();
+    if (error) throw error;
+    
+    D.deadlines.unshift({ ...data, subject: data.subject_id, day: data.due_day, month: data.due_month, cat: data.category });
+    addActivity('⏰', `Set deadline "${title}"`, 'Just now');
+    closeModal();
+    go('deadlines');
+  } catch (err) {
+    alert("Failed to set deadline: " + err.message);
+  }
+}
+
+async function submitLinkForm() {
+  const title = document.getElementById('f-link-title').value.trim();
+  const url = document.getElementById('f-link-url').value.trim();
+  const desc = document.getElementById('f-link-desc').value.trim();
+  const subject = document.getElementById('f-link-subject').value;
+  const emoji = document.getElementById('f-link-emoji').value.trim();
+  const tagsStr = document.getElementById('f-link-tags').value.trim();
+
+  if (!title || !url || !subject) {
+    alert('Please enter a title, URL, and select a subject.');
+    return;
+  }
+
+  const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()) : [];
+  const newLink = {
+    owner_id: authUser.id,
+    subject_id: subject,
+    title: title,
+    url: url,
+    description: desc,
+    emoji: emoji || '🔗',
+    tags: tags
+  };
+
+  try {
+    const { data, error } = await supabaseClient.from('links').insert([newLink]).select().single();
+    if (error) throw error;
+    
+    D.links.unshift({ ...data, subject: data.subject_id, desc: data.description });
+    addActivity('🔗', `Saved link "${title}"`, 'Just now');
+    closeModal();
+    go('links');
+  } catch (err) {
+    alert("Failed to save link: " + err.message);
+  }
+}
+
+async function submitSubjectForm() {
+  const name = document.getElementById('f-sub-name').value.trim();
+  const desc = document.getElementById('f-sub-desc').value.trim();
+  const emoji = document.getElementById('f-sub-emoji').value.trim();
+  const color = document.getElementById('f-sub-color').value;
+
+  if (!name) {
+    alert('Please fill out the Subject Name.');
+    return;
+  }
+
+  const newSub = {
+    owner_id: authUser.id,
+    name: name,
+    description: desc,
+    emoji: emoji || '📚',
+    color: color
+  };
+
+  try {
+    const { data, error } = await supabaseClient.from('subjects').insert([newSub]).select().single();
+    if (error) throw error;
+    
+    D.subjects.push({ ...data, desc: data.description });
+    addActivity('📚', `Created subject "${name}"`, 'Just now');
+    closeModal();
+    go('subjects');
+  } catch (err) {
+    alert("Failed to create subject: " + err.message);
+  }
+}
+
+// ─── CRUD DELETIONS ─────────────────────────────────────────────
+async function deleteFile(id) {
+  event.stopPropagation();
+  const f = D.files.find(x => x.id === id);
+  if (!f) return;
+  if (confirm(`Are you sure you want to delete file "${f.name}"?`)) {
+    try {
+      if (f.path) await supabaseClient.storage.from('atlas-files').remove([f.path]);
+      await supabaseClient.from('files').delete().eq('id', id);
+      D.files = D.files.filter(x => x.id !== id);
+      addActivity('📁', `Deleted file "${f.name}"`, 'Just now');
+      render();
+    } catch (err) { alert('Delete failed: ' + err.message); }
+  }
+}
+
+async function deleteNote(id) {
+  event.stopPropagation();
+  const n = D.notes.find(x => x.id === id);
+  if (!n) return;
+  if (confirm(`Are you sure you want to delete note "${n.title}"?`)) {
+    try {
+      await supabaseClient.from('notes').delete().eq('id', id);
+      D.notes = D.notes.filter(x => x.id !== id);
+      addActivity('📝', `Deleted note "${n.title}"`, 'Just now');
+      render();
+    } catch (err) { alert('Delete failed: ' + err.message); }
+  }
+}
+
+async function deleteTask(id) {
+  event.stopPropagation();
+  const t = D.tasks.find(x => x.id === id);
+  if (!t) return;
+  if (confirm(`Are you sure you want to delete task "${t.title}"?`)) {
+    try {
+      await supabaseClient.from('tasks').delete().eq('id', id);
+      D.tasks = D.tasks.filter(x => x.id !== id);
+      addActivity('✅', `Deleted task "${t.title}"`, 'Just now');
+      render();
+    } catch (err) { alert('Delete failed: ' + err.message); }
+  }
+}
+
+async function deleteDeadline(id) {
+  event.stopPropagation();
+  const d = D.deadlines.find(x => x.id === id);
+  if (!d) return;
+  if (confirm(`Are you sure you want to delete deadline "${d.title}"?`)) {
+    try {
+      await supabaseClient.from('deadlines').delete().eq('id', id);
+      D.deadlines = D.deadlines.filter(x => x.id !== id);
+      addActivity('⏰', `Deleted deadline "${d.title}"`, 'Just now');
+      render();
+    } catch (err) { alert('Delete failed: ' + err.message); }
+  }
+}
+
+async function deleteLink(id) {
+  event.stopPropagation();
+  const l = D.links.find(x => x.id === id);
+  if (!l) return;
+  if (confirm(`Are you sure you want to delete link "${l.title}"?`)) {
+    try {
+      await supabaseClient.from('links').delete().eq('id', id);
+      D.links = D.links.filter(x => x.id !== id);
+      addActivity('🔗', `Deleted link "${l.title}"`, 'Just now');
+      render();
+    } catch (err) { alert('Delete failed: ' + err.message); }
+  }
+}
+
+async function deleteSubject(id) {
+  event.stopPropagation();
+  const s = D.subjects.find(x => x.id === id);
+  if (!s) return;
+  if (confirm(`Delete course "${s.name}"? This wipes all files, notes, tasks, deadlines, and links connected to it!`)) {
+    const subFiles = D.files.filter(f => f.subject_id === id);
+    
+    try {
+      for (let f of subFiles) {
+        if (f.path) await supabaseClient.storage.from('atlas-files').remove([f.path]);
+      }
+      
+      // Due to CASCADE setup on FK, deleting subject will delete related records.
+      await supabaseClient.from('subjects').delete().eq('id', id);
+      
+      D.subjects = D.subjects.filter(x => x.id !== id);
+      D.files = D.files.filter(x => x.subject_id !== id);
+      D.notes = D.notes.filter(x => x.subject_id !== id);
+      D.tasks = D.tasks.filter(x => x.subject_id !== id);
+      D.deadlines = D.deadlines.filter(x => x.subject_id !== id);
+      D.links = D.links.filter(x => x.subject_id !== id);
+
+      addActivity('📚', `Deleted subject "${s.name}"`, 'Just now');
+      
+      if (activeSub === id) go('subjects');
+      else render();
+    } catch (err) { alert('Delete failed: ' + err.message); }
+  }
+}
+
+async function openFile(id) {
+  const fileMeta = D.files.find(f => f.id === id);
+  if (!fileMeta) {
+    alert('File metadata not found.');
+    return;
+  }
+
+  if (!fileMeta.url) {
+    alert("File URL not available. Ensure you are connected to Supabase.");
+    return;
+  }
+  
+  const modal = document.getElementById('file-preview-modal');
+  const contentDiv = document.getElementById('preview-content');
+  const titleDiv = document.getElementById('preview-title');
+  const downloadBtn = document.getElementById('preview-download-btn');
+  
+  titleDiv.textContent = fileMeta.name;
+  downloadBtn.href = fileMeta.url;
+  contentDiv.innerHTML = '<div style="color:white;">Loading preview...</div>';
+  modal.style.display = 'flex';
+
+  const ext = fileMeta.file_type || fileMeta.type || '';
+  
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+    contentDiv.innerHTML = `<img src="${fileMeta.url}" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;" />`;
+  } 
+  else if (['mp4', 'webm', 'ogg'].includes(ext)) {
+    contentDiv.innerHTML = `<video controls src="${fileMeta.url}" style="max-width:100%; max-height:100%; border-radius:8px;"></video>`;
+  }
+  else if (ext === 'pdf') {
+    try {
+      const loadingTask = pdfjsLib.getDocument(fileMeta.url);
+      const pdf = await loadingTask.promise;
+      const page = await pdf.getPage(1);
+      
+      const viewport = page.getViewport({ scale: 1.5 });
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+      canvas.style.maxWidth = '100%';
+      canvas.style.height = 'auto';
+      canvas.style.borderRadius = '4px';
+      
+      contentDiv.innerHTML = '';
+      contentDiv.appendChild(canvas);
+      
+      const renderContext = {
+        canvasContext: context,
+        viewport: viewport
+      };
+      await page.render(renderContext).promise;
+      
+    } catch (err) {
+      console.error("PDF Preview Error:", err);
+      contentDiv.innerHTML = `<div style="color:white; text-align:center;">
+        <p>PDF Preview failed.</p>
+        <p style="font-size:12px; color:var(--text3);">${err.message}</p>
+        <a href="${fileMeta.url}" target="_blank" style="color:var(--accent2); display:inline-block; margin-top:10px;">Open in Browser</a>
+      </div>`;
+    }
+  }
+  else {
+    contentDiv.innerHTML = `<div style="color:white; text-align:center;">
+      <div style="font-size:48px; margin-bottom:16px;">${fileMeta.emoji || '📄'}</div>
+      <p>No direct preview available for .${ext} files.</p>
+      <a href="${fileMeta.url}" target="_blank" style="color:var(--accent2); display:inline-block; margin-top:10px;">Download / Open in Browser</a>
+    </div>`;
+  }
+}
+
+function closeFilePreview() {
+  const modal = document.getElementById('file-preview-modal');
+  modal.style.display = 'none';
+  document.getElementById('preview-content').innerHTML = ''; // Stop videos/clear canvas
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────────
+function go(pg, sub){
+  page=pg; activeSub=sub||null; subTab='overview';
+  
+  // Update Desktop Sidebar
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  const n=document.getElementById('n-'+pg);
+  if(n) n.classList.add('active');
+  else if(pg==='subject') document.getElementById('n-subjects').classList.add('active');
+  
+  // Update Mobile Bottom Nav
+  document.querySelectorAll('.bottom-nav-item').forEach(e=>e.classList.remove('active'));
+  const bn=document.getElementById('bn-'+pg);
+  if(bn) bn.classList.add('active');
+  else if(pg==='subject') document.getElementById('bn-subjects').classList.add('active');
+  
+  const titles={dashboard:'Dashboard',subjects:'Subjects',calendar:'Calendar',tasks:'Tasks',notes:'Notes',deadlines:'Deadlines',files:'Files',links:'Link Vault',storage:'Storage',settings:'Settings',subject: activeSub ? D.subjects.find(s=>s.id===activeSub)?.name : 'Subject'};
+  document.getElementById('page-title').textContent = titles[pg]||'Atlas';
+  
+  // Close mobile sidebar on navigation
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (sidebar && sidebar.classList.contains('show')) {
+    sidebar.classList.remove('show');
+    overlay.classList.remove('show');
+  }
+
+  render();
+}
+
+function render(){
+  const el=document.getElementById('page-body');
+  el.style.animation='none'; el.offsetHeight;
+  el.style.animation='fadeUp 0.22s ease';
+  
+  updateSidebarBadges();
+  
+  const query = document.getElementById('gsearch').value.trim();
+  if (query) {
+    document.getElementById('page-title').textContent = 'Search Results';
+    el.innerHTML = rSearch(query);
+    return;
+  }
+  
+  const map={dashboard:rDash,subjects:rSubjects,subject:rSubjectWS,calendar:rCalendar,tasks:rTasks,notes:rNotes,deadlines:rDeadlines,files:rFiles,links:rLinks,storage:rStorage,settings:rSettings};
+  el.innerHTML=(map[page]||rDash)();
+
+  if (page === 'settings') {
+    updateDiagnostics();
+  }
+}
+
+function updateDiagnostics() {
+  setTimeout(() => {
+    const diagTime = document.getElementById('diag-time');
+    const diagTz = document.getElementById('diag-timezone');
+    if (diagTime && diagTz) {
+      const now = new Date();
+      diagTime.textContent = now.toLocaleString();
+      diagTz.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    }
+  }, 50);
+}
+
+function toggleMobileSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (sidebar && overlay) {
+    sidebar.classList.toggle('show');
+    overlay.classList.toggle('show');
+  }
+}
+
+
+
+function updateSidebarBadges() {
+  const pendingTasksCount = D.tasks.filter(t => !t.done).length;
+  const upcomingDeadlinesCount = D.deadlines.length;
+  
+  const tb = document.getElementById('badge-tasks');
+  if (tb) {
+    tb.textContent = pendingTasksCount;
+    tb.style.display = pendingTasksCount > 0 ? 'inline-block' : 'none';
+  }
+  
+  const db = document.getElementById('badge-deadlines');
+  if (db) {
+    db.textContent = upcomingDeadlinesCount;
+    db.style.display = upcomingDeadlinesCount > 0 ? 'inline-block' : 'none';
+  }
+}
+
+// ─── DASHBOARD RENDERER ─────────────────────────────────────────
+function rDash(){
+  const quote=D.quotes[new Date().getDate()%D.quotes.length];
+  const pending=D.tasks.filter(t=>!t.done);
+  const up=D.deadlines.slice(0,3);
+  const rf=D.files.slice(0,4);
+  const rn=D.notes.slice(0,3);
+  
+  let totalMB = 0;
+  D.files.forEach(f => { totalMB += parseFloat(f.size) || 0; });
+  const storageGB = (totalMB / 1024).toFixed(2);
+  const pct = Math.min(100, Math.round((storageGB / 15) * 100));
+
+  return `
+<div class="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">${D.settings.semester} · ${D.settings.user.role}</div>
+    <div class="hero-title">${getGreeting()}, <em>${D.settings.user.name.split(' ')[0]}</em> ✦</div>
+    <div class="hero-sub">You have <strong style="color:var(--text)">${pending.length} tasks pending</strong> and <strong style="color:var(--text)">${D.deadlines.length} deadlines</strong> monitored. Keep going.</div>
+    <div class="hero-quote">${quote}</div>
+    <div class="quick-actions">
+      <button class="btn btn-primary btn-sm" onclick="showQAFormDirect('file')">+ Upload File</button>
+      <button class="btn btn-ghost btn-sm" onclick="showQAFormDirect('note')">📝 New Note</button>
+      <button class="btn btn-ghost btn-sm" onclick="showQAFormDirect('task')">✅ Add Task</button>
+      <button class="btn btn-ghost btn-sm" onclick="showQAFormDirect('deadline')">⏰ Set Deadline</button>
+    </div>
+  </div>
+</div>
+
+<div class="g4" style="margin-bottom:22px;">
+  <div class="stat"><div class="stat-icon" style="background:rgba(99,102,241,0.15)">📁</div><div class="stat-val">${D.files.length}</div><div class="stat-lbl">Total Files</div><div class="stat-sub">${storageGB} GB used (${pct}%)</div></div>
+  <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,0.15)">📚</div><div class="stat-val">${D.subjects.length}</div><div class="stat-lbl">Subjects</div><div class="stat-sub">${D.settings.semester} active</div></div>
+  <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,0.15)">⏰</div><div class="stat-val">${D.deadlines.length}</div><div class="stat-lbl">Deadlines</div><div class="stat-sub">Pending review</div></div>
+  <div class="stat"><div class="stat-icon" style="background:rgba(236,72,153,0.15)">✅</div><div class="stat-val">${pending.length}</div><div class="stat-lbl">Pending Tasks</div><div class="stat-sub">Tracked in workspace</div></div>
+</div>
+
+<div class="g2" style="margin-bottom:22px;align-items:start;">
+  <div>
+    <div class="sh"><div class="sh-title">Active Tasks</div><div class="sh-action" onclick="go('tasks')">View all →</div></div>
+    <div class="card" style="overflow:hidden">
+      ${pending.slice(0,4).map(t=>`
+      <div class="task-item">
+        <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+        <div style="flex:1;min-width:0;" onclick="toggleTask(${t.id})">
+          <div class="t-title ${t.done?'done':''}">${t.title}</div>
+          <div class="t-meta">${sbadge(t.subject)} ${pbadge(t.priority)} <span>Due ${t.due}</span></div>
+        </div>
+        <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px; align-self:center;" onclick="deleteTask(${t.id})">✕</span>
+      </div>`).join('') || emptyState('✅', 'All caught up!', 'No pending tasks right now.')}
+    </div>
+  </div>
+  <div>
+    <div class="sh"><div class="sh-title">Upcoming Deadlines</div><div class="sh-action" onclick="go('deadlines')">View all →</div></div>
+    <div class="card" style="overflow:hidden">
+      ${up.map(d=>`
+      <div class="dl-item">
+        <div class="dl-date" style="background:${d.priority==='critical'?'rgba(239,68,68,0.12)':d.priority==='high'?'rgba(245,158,11,0.12)':'var(--bg4)'}">
+          <div class="dl-day" style="color:${d.priority==='critical'?'var(--red)':d.priority==='high'?'var(--amber)':'var(--text)'}">${d.day}</div>
+          <div class="dl-month" style="color:var(--text3)">${d.month}</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px">${d.title}</div>
+          <div style="display:flex;gap:6px">${sbadge(d.subject)} ${catbadge(d.cat)}</div>
+        </div>
+        <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px;" onclick="deleteDeadline(${d.id})">✕</span>
+      </div>`).join('') || emptyState('⏰', 'No deadlines set', 'Add a deadline to begin tracking.')}
+    </div>
+  </div>
+</div>
+
+<div class="g2" style="margin-bottom:22px;align-items:start;">
+  <div>
+    <div class="sh"><div class="sh-title">Recent Files</div><div class="sh-action" onclick="go('files')">View all →</div></div>
+    <div class="card" style="overflow:hidden">
+      ${rf.map(f=>`
+      <div class="file-row">
+        <div class="f-icon" style="background:${f.type==='pdf'?'rgba(239,68,68,0.12)':f.type==='pptx'?'rgba(245,158,11,0.12)':'rgba(99,102,241,0.12)'}">${f.emoji}</div>
+        <div style="flex:1;min-width:0;" onclick="openFile(${f.id})">
+          <div style="font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div>
+          <div style="font-size:11px;color:var(--text3);display:flex;gap:8px;margin-top:2px">${sbadge(f.subject)} <span>${f.size} · ${f.date}</span></div>
+        </div>
+        <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px;" onclick="deleteFile(${f.id})">✕</span>
+      </div>`).join('') || emptyState('📁', 'Library is empty', 'Add academic files to display here.')}
+    </div>
+  </div>
+  <div>
+    <div class="sh"><div class="sh-title">Recent Notes</div><div class="sh-action" onclick="go('notes')">View all →</div></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${rn.map(n=>`
+      <div class="note-card" onclick="go('subject','${n.subject}')">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          ${sbadge(n.subject)}
+          <span style="font-size:10px;color:var(--text3)">${n.date}</span>
+          <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:auto;" onclick="deleteNote(${n.id})">✕</span>
+        </div>
+        <div class="note-title">${n.title}</div>
+        <div class="note-preview">${n.preview}</div>
+      </div>`).join('') || emptyState('📝', 'No notes written', 'Create study notes for your courses.')}
+    </div>
+  </div>
+</div>
+
+<div class="sh"><div class="sh-title">Recent Activity</div></div>
+<div class="card" style="padding:6px 16px">
+  ${D.activity.map(a=>`
+  <div class="act-row">
+    <div class="act-icon" style="background:${a.bg}">${a.icon}</div>
+    <div><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div></div>
+  </div>`).join('') || '<div style="font-size:12px;color:var(--text3);padding:10px 0;">No activities logged yet. Initialize your work!</div>'}
+</div>`;
+}
+
+async function toggleTask(id){
+  const t = D.tasks.find(x=>x.id===id);
+  if(t) {
+    const newDone = !t.done;
+    const newStatus = newDone ? 'done' : 'inprogress';
+    
+    try {
+      const { error } = await supabaseClient
+        .from('tasks')
+        .update({ status: newStatus })
+        .eq('id', id);
+        
+      if (error) throw error;
+      
+      t.done = newDone;
+      t.status = newStatus;
+      render();
+    } catch (err) {
+      alert("Failed to update task: " + err.message);
+    }
+  }
+}
+
+// ─── SUBJECTS LIST RENDERER ─────────────────────────────────────
+function rSubjects(){
+  return `
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+  <div><div style="font-size:20px;font-weight:700;color:var(--text)">Semester ${D.settings.semester.replace('Semester ', '')}</div><div style="font-size:13px;color:var(--text3);margin-top:2px">${D.subjects.length} subjects · ${D.settings.user.role}</div></div>
+  <button class="btn btn-primary" onclick="showQAFormDirect('subject')">+ Add Subject</button>
+</div>
+<div class="subj-grid">
+  ${D.subjects.map(s => {
+    const fCount = D.files.filter(f => f.subject === s.id).length;
+    const nCount = D.notes.filter(n => n.subject === s.id).length;
+    const tCount = D.tasks.filter(t => t.subject === s.id && !t.done).length;
+    const dCount = D.deadlines.filter(d => d.subject === s.id).length;
+    return `
+    <div class="subj-card" onclick="go('subject','${s.id}')">
+      <div class="subj-top-bar" style="background:${sc(s.id)}"></div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div class="subj-icon" style="background:${sc(s.id)}15">${s.emoji}</div>
+        <span class="badge" style="background:${sc(s.id)}18;color:${sc(s.id)}">Sem ${D.settings.semester.replace('Semester ', '')}</span>
+      </div>
+      <div class="subj-name">${s.name}</div>
+      <div class="subj-desc">${s.desc}</div>
+      <div class="subj-stats">
+        <div class="s-stat"><div class="s-val">${fCount}</div><div class="s-lbl">Files</div></div>
+        <div class="s-stat"><div class="s-val">${nCount}</div><div class="s-lbl">Notes</div></div>
+        <div class="s-stat"><div class="s-val">${tCount}</div><div class="s-lbl">Tasks</div></div>
+        <div class="s-stat"><div class="s-val">${dCount}</div><div class="s-lbl">Deadlines</div></div>
+      </div>
+    </div>`;
+  }).join('') || emptyState('📚', 'No subjects yet', 'Click "Add Subject" to define your curriculum.')}
+</div>`;
+}
+
+// ─── SUBJECT WORKSPACE DETAILS RENDERER ──────────────────────────
+function rSubjectWS(){
+  const s=D.subjects.find(x=>x.id===activeSub); if(!s) return '';
+  const sf=D.files.filter(f=>f.subject===s.id);
+  const sn=D.notes.filter(n=>n.subject===s.id);
+  const st=D.tasks.filter(t=>t.subject===s.id);
+  const sd=D.deadlines.filter(d=>d.subject===s.id);
+  const sl=D.links.filter(l=>l.subject===s.id);
+
+  let body='';
+  if(subTab==='overview'){
+    body=`
+    <div style="display:flex;gap:12px;margin-bottom:20px">
+      <div class="stat" style="flex:1"><div class="stat-val">${sf.length}</div><div class="stat-lbl">Files</div></div>
+      <div class="stat" style="flex:1"><div class="stat-val">${sn.length}</div><div class="stat-lbl">Notes</div></div>
+      <div class="stat" style="flex:1"><div class="stat-val">${st.filter(t=>!t.done).length}</div><div class="stat-lbl">Tasks</div></div>
+      <div class="stat" style="flex:1"><div class="stat-val">${sd.length}</div><div class="stat-lbl">Deadlines</div></div>
+    </div>
+    <div class="g2" style="align-items:start">
+      <div><div class="sh"><div class="sh-title">Recent Files</div></div>
+        <div class="card" style="overflow:hidden">${sf.slice(0,3).map(f=>`
+          <div class="file-row"><div class="f-icon" style="background:${f.type==='pdf'?'rgba(239,68,68,0.12)':f.type==='pptx'?'rgba(245,158,11,0.12)':'rgba(99,102,241,0.12)'}">${f.emoji}</div>
+          <div style="flex:1;min-width:0" onclick="openFile(${f.id})"><div style="font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div><div style="font-size:10px;color:var(--text3)">${f.size} · ${f.date}</div></div>
+          <span style="cursor:pointer; color:var(--red); font-size:11px; margin-right:8px;" onclick="deleteFile(${f.id})">✕</span>
+          </div>`).join('')||emptyState('📁','No files yet','Upload your first file')}
+        </div>
+      </div>
+      <div><div class="sh"><div class="sh-title">Pending Tasks</div></div>
+        <div class="card" style="overflow:hidden">${st.filter(t=>!t.done).slice(0,3).map(t=>`
+          <div class="task-item">
+            <div class="task-check" onclick="toggleTask(${t.id})"></div>
+            <div style="flex:1" onclick="toggleTask(${t.id})"><div class="t-title">${t.title}</div><div class="t-meta">${pbadge(t.priority)}<span>Due ${t.due}</span></div></div>
+            <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px;" onclick="deleteTask(${t.id})">✕</span>
+          </div>`).join('')||emptyState('✅','All done!','No pending tasks')}
+        </div>
+      </div>
+    </div>`;
+  } else if(subTab==='files'){
+    body=sf.length?`<div class="card" style="overflow:hidden">${sf.map(f=>`
+      <div class="file-row"><div class="f-icon" style="background:${f.type==='pdf'?'rgba(239,68,68,0.12)':f.type==='pptx'?'rgba(245,158,11,0.12)':'rgba(99,102,241,0.12)'}">${f.emoji}</div>
+      <div style="flex:1;min-width:0" onclick="openFile(${f.id})"><div style="font-size:13px;font-weight:500;color:var(--text)">${f.name}</div><div style="font-size:11px;color:var(--text3)">${f.size} · ${f.date}</div></div>
+      <div style="display:flex;gap:6px"><span class="badge b-purple" style="cursor:pointer" onclick="openFile(${f.id})">Open</span><span class="badge b-red" style="cursor:pointer" onclick="deleteFile(${f.id})">Delete</span></div>
+      </div>`).join('')}</div>`:emptyState('📁',`No files in ${s.name}`,'Upload PDFs, slides, docs and more');
+  } else if(subTab==='notes'){
+    body=sn.length?`<div class="g2">${sn.map(n=>`
+      <div class="note-card"><div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><span style="font-size:10px;color:var(--text3)">${n.date}</span><span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:auto;" onclick="deleteNote(${n.id})">✕</span></div>
+      <div class="note-title">${n.title}</div><div class="note-preview">${n.preview}</div>
+      <div class="note-footer"><div style="display:flex;gap:4px;flex-wrap:wrap">${(n.tags||[]).map(t=>`<span class="badge b-purple">${t}</span>`).join('')}</div><span style="font-size:11px;color:var(--accent2);cursor:pointer;font-weight:500" onclick="go('subject','${n.subject}')">Open →</span></div>
+      </div>`).join('')}</div>`:emptyState('📝','No notes yet',`Start taking notes for ${s.name}`);
+  } else if(subTab==='tasks'){
+    body=st.length?`<div class="card" style="overflow:hidden">${st.map(t=>`
+      <div class="task-item">
+        <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+        <div style="flex:1;min-width:0" onclick="toggleTask(${t.id})">
+          <div class="t-title ${t.done?'done':''}">${t.title}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">${t.desc}</div>
+          <div class="t-meta" style="margin-top:4px">${pbadge(t.priority)}<span>Due ${t.due}</span><span class="badge ${t.status==='done'?'b-green':t.status==='inprogress'?'b-teal':'b-gray'}">${t.status}</span></div>
+        </div>
+        <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px; align-self:center;" onclick="deleteTask(${t.id})">✕</span>
+      </div>`).join('')}</div>`:emptyState('✅','No tasks','Add tasks for this subject');
+  } else if(subTab==='deadlines'){
+    body=sd.length?`<div class="card" style="overflow:hidden">${sd.map(d=>`
+      <div class="dl-item"><div class="dl-date" style="background:${d.priority==='critical'?'rgba(239,68,68,0.12)':d.priority==='high'?'rgba(245,158,11,0.12)':'var(--bg4)'}">
+      <div class="dl-day" style="color:${d.priority==='critical'?'var(--red)':d.priority==='high'?'var(--amber)':'var(--text)'}">${d.day}</div>
+      <div class="dl-month" style="color:var(--text3)">${d.month}</div></div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">${d.title}</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px">${d.notes}</div>
+      <div style="display:flex;gap:6px">${pbadge(d.priority)} ${catbadge(d.cat)}</div></div>
+      <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px;" onclick="deleteDeadline(${d.id})">✕</span>
+      </div>`).join('')}</div>`:emptyState('⏰','No deadlines','Add deadline for this subject');
+  } else if(subTab==='links'){
+    body=sl.length?`<div style="display:flex;flex-direction:column;gap:10px">${sl.map(l=>`
+      <div class="link-card"><div class="link-fav">${l.emoji}</div>
+      <div style="flex:1;min-width:0"><div class="link-title">${l.title}</div><div class="link-url">${l.url}</div>
+      <div class="link-desc">${l.desc}</div>
+      <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+        ${(l.tags||[]).map(t=>`<span class="badge b-gray">${t}</span>`).join('')}
+        <span style="margin-left:auto;font-size:11px;color:var(--accent2);cursor:pointer;font-weight:500" onclick="window.open('https://' + '${l.url}', '_blank')">Open ↗</span>
+        <span style="font-size:11px;color:var(--red);cursor:pointer;font-weight:500" onclick="deleteLink(${l.id})">Delete</span>
+      </div>
+      </div></div>`).join('')}</div>`:emptyState('🔗','No links saved','Save YouTube videos, GitHub links, papers');
+  }
+
+  return `
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+  <button class="btn btn-ghost btn-sm" onclick="go('subjects')">← Subjects</button>
+  <div class="subj-icon" style="background:${sc(s.id)}15;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px">${s.emoji}</div>
+  <div><div style="font-size:18px;font-weight:700;color:var(--text)">${s.name}</div><div style="font-size:12px;color:var(--text3)">${s.desc}</div></div>
+  <div style="margin-left:auto; display:flex; gap:8px;">
+    <button class="btn btn-danger btn-sm" onclick="deleteSubject('${s.id}')">Delete Subject</button>
+    <button class="btn btn-primary btn-sm" onclick="showQAFormDirect('task')">+ Add Task</button>
+  </div>
+</div>
+<div class="sw-tabs">
+  ${['overview','files','notes','links','tasks','deadlines'].map(t=>`<div class="sw-tab ${subTab===t?'active':''}" onclick="switchSubTab('${t}')">${t.charAt(0).toUpperCase()+t.slice(1)}</div>`).join('')}
+</div>
+${body}`;
+}
+
+function switchSubTab(t){subTab=t;render();}
+
+// ─── TASKS KANBAN BOARD RENDERER ────────────────────────────────
+function rTasks(){
+  const pen=D.tasks.filter(t=>t.status==='pending'&&!t.done);
+  const inp=D.tasks.filter(t=>t.status==='inprogress'&&!t.done);
+  const don=D.tasks.filter(t=>t.done||t.status==='done');
+  
+  function kc(t){
+    return `
+    <div class="k-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div class="k-card-title" onclick="toggleTask(${t.id})" style="flex:1;">${t.title}</div>
+        <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px;" onclick="deleteTask(${t.id})">✕</span>
+      </div>
+      <div class="k-card-desc" onclick="toggleTask(${t.id})">${t.desc}</div>
+      <div class="k-meta" onclick="toggleTask(${t.id})">${sbadge(t.subject)} ${pbadge(t.priority)}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px" onclick="toggleTask(${t.id})">📅 Due ${t.due}</div>
+    </div>`;
+  }
+
+  return `
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+  <div style="font-size:13px;color:var(--text3)">${D.tasks.filter(t=>!t.done).length} pending · ${don.length} completed</div>
+  <div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="showQAFormDirect('task')">+ Add Task</button></div>
+</div>
+<div class="kanban">
+  <div class="k-col">
+    <div class="k-header"><div class="k-title">📋 Pending</div><div class="k-count">${pen.length}</div></div>
+    ${pen.map(kc).join('') || '<div style="font-size:12px;color:var(--text3);text-align:center;padding:20px 0;">No pending items</div>'}
+  </div>
+  <div class="k-col">
+    <div class="k-header"><div class="k-title">⚡ In Progress</div><div class="k-count">${inp.length}</div></div>
+    ${inp.map(kc).join('') || '<div style="font-size:12px;color:var(--text3);text-align:center;padding:20px 0;">No active tasks</div>'}
+  </div>
+  <div class="k-col">
+    <div class="k-header"><div class="k-title" style="color:var(--green)">✅ Completed</div><div class="k-count">${don.length}</div></div>
+    ${don.map(kc).join('') || '<div style="font-size:12px;color:var(--text3);text-align:center;padding:20px 0;">No completed tasks</div>'}
+  </div>
+</div>`;
+}
+
+// ─── NOTES LIST RENDERER ────────────────────────────────────────
+function rNotes(){
+  return `
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+  <div style="font-size:13px;color:var(--text3)">${D.notes.length} notes · across ${D.subjects.length} subjects</div>
+  <button class="btn btn-primary btn-sm" onclick="showQAFormDirect('note')">+ New Note</button>
+</div>
+<div class="g3">
+  ${D.notes.map(n=>`
+  <div class="note-card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      ${sbadge(n.subject)}
+      <span style="font-size:10px;color:var(--text3)">${n.date}</span>
+      <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:auto;" onclick="deleteNote(${n.id})">✕</span>
+    </div>
+    <div class="note-title">${n.title}</div>
+    <div class="note-preview">${n.preview}</div>
+    <div class="note-footer">
+      <div style="display:flex;gap:4px;flex-wrap:wrap">${(n.tags||[]).map(t=>`<span class="badge b-purple">${t}</span>`).join('')}</div>
+      <span style="font-size:11px;color:var(--accent2);cursor:pointer;font-weight:500" onclick="go('subject','${n.subject}')">Open →</span>
+    </div>
+  </div>`).join('') || emptyState('📝', 'No notes', 'Click "New Note" to record database entries.')}
+</div>`;
+}
+
+// ─── DEADLINES RENDERER ─────────────────────────────────────────
+function rDeadlines(){
+  const crit=D.deadlines.filter(d=>d.priority==='critical');
+  const high=D.deadlines.filter(d=>d.priority==='high');
+  const med=D.deadlines.filter(d=>d.priority==='medium'||d.priority==='low');
+  
+  function dlRow(d){
+    return `
+    <div class="dl-item">
+      <div class="dl-date" style="background:${d.priority==='critical'?'rgba(239,68,68,0.12)':d.priority==='high'?'rgba(245,158,11,0.12)':'var(--bg4)'}">
+        <div class="dl-day" style="color:${d.priority==='critical'?'var(--red)':d.priority==='high'?'var(--amber)':'var(--text)'}">${d.day}</div>
+        <div class="dl-month" style="color:var(--text3)">${d.month}</div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">${d.title}</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">${d.notes}</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          ${sbadge(d.subject)} ${pbadge(d.priority)} ${catbadge(d.cat)}
+          <span class="badge b-red" style="cursor:pointer;margin-left:auto" onclick="deleteDeadline(${d.id})">Delete</span>
+        </div>
+      </div>
+    </div>`;
+  }
+  
+  return `
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+  <div style="font-size:13px;color:var(--text3)">${D.deadlines.length} deadlines monitored</div>
+  <button class="btn btn-primary btn-sm" onclick="showQAFormDirect('deadline')">+ Add Deadline</button>
+</div>
+${crit.length?`<div style="margin-bottom:18px"><div class="sh"><div class="sh-title" style="color:var(--red)">🔴 Critical</div></div><div class="card" style="overflow:hidden">${crit.map(dlRow).join('')}</div></div>`:''}
+${high.length?`<div style="margin-bottom:18px"><div class="sh"><div class="sh-title" style="color:var(--amber)">🟡 High Priority</div></div><div class="card" style="overflow:hidden">${high.map(dlRow).join('')}</div></div>`:''}
+${med.length?`<div style="margin-bottom:18px"><div class="sh"><div class="sh-title">📅 Upcoming</div></div><div class="card" style="overflow:hidden">${med.map(dlRow).join('')}</div></div>`:''}
+${D.deadlines.length === 0 ? emptyState('⏰', 'No deadlines scheduled', 'Define exam and assignment dates to avoid missing tasks.') : ''}`;
+}
+
+// ─── FILES TAB RENDERER ─────────────────────────────────────────
+function rFiles(){
+  let filteredFiles = D.files;
+  if (fileTab === 'pdf') {
+    filteredFiles = D.files.filter(f => f.type === 'pdf');
+  } else if (fileTab === 'slides') {
+    filteredFiles = D.files.filter(f => f.type === 'pptx');
+  } else if (fileTab === 'docs') {
+    filteredFiles = D.files.filter(f => f.type === 'docx');
+  }
+
+  return `
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+  <div class="tab-bar">
+    <div class="tab ${fileTab==='all'?'active':''}" onclick="switchFileTab('all')">All Files</div>
+    <div class="tab ${fileTab==='pdf'?'active':''}" onclick="switchFileTab('pdf')">PDFs</div>
+    <div class="tab ${fileTab==='slides'?'active':''}" onclick="switchFileTab('slides')">Slides</div>
+    <div class="tab ${fileTab==='docs'?'active':''}" onclick="switchFileTab('docs')">Documents</div>
+  </div>
+  <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="showQAFormDirect('file')">+ Upload</button></div>
+</div>
+<div class="card" style="overflow:hidden;margin-bottom:14px">
+  <div style="padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 90px 70px 100px 90px;gap:12px;align-items:center">
+    <span style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase">Name</span>
+    <span style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase">Subject</span>
+    <span style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase">Size</span>
+    <span style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase">Uploaded</span>
+    <span style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase">Actions</span>
+  </div>
+  ${filteredFiles.map(f=>`
+  <div style="padding:10px 16px;display:grid;grid-template-columns:1fr 90px 70px 100px 90px;gap:12px;align-items:center;border-top:1px solid var(--border);transition:var(--tr);cursor:pointer" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background=''">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0" onclick="openFile(${f.id})">
+      <div class="f-icon" style="background:${f.type==='pdf'?'rgba(239,68,68,0.12)':f.type==='pptx'?'rgba(245,158,11,0.12)':'rgba(99,102,241,0.12)'}; flex-shrink:0">${f.emoji}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div><div style="font-size:10px;color:var(--text3);text-transform:uppercase">${f.type}</div></div>
+    </div>
+    <div>${sbadge(f.subject)}</div>
+    <div style="font-size:12px;color:var(--text3)">${f.size}</div>
+    <div style="font-size:12px;color:var(--text3)">${f.date}</div>
+    <div style="display:flex;gap:5px">
+      <span class="badge b-purple" style="cursor:pointer" onclick="openFile(${f.id})">Open</span>
+      <span class="badge b-red" style="cursor:pointer" onclick="deleteFile(${f.id})">Delete</span>
+    </div>
+  </div>`).join('') || `
+  <div style="padding:20px;text-align:center;color:var(--text3)">No files found in this category</div>
+  `}
+</div>
+<div style="padding:30px;border:2px dashed var(--border2);border-radius:var(--radius);text-align:center;cursor:pointer;transition:var(--tr)" onmouseover="this.style.borderColor='var(--accent)';this.style.background='rgba(99,102,241,0.04)'" onmouseout="this.style.borderColor='var(--border2)';this.style.background=''" onclick="showQAFormDirect('file')">
+  <div style="font-size:28px;margin-bottom:8px">☁️</div>
+  <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Upload Study Material</div>
+  <div style="font-size:12px;color:var(--text3)">Select a real file to store in offline database. Supports storing 100+ files.</div>
+</div>`;
+}
+
+function switchFileTab(tab){ fileTab=tab; render(); }
+
+// ─── LINKS RENDERER ─────────────────────────────────────────────
+function rLinks(){
+  return `
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+  <div style="font-size:13px;color:var(--text3)">${D.links.length} bookmarks saved</div>
+  <button class="btn btn-primary btn-sm" onclick="showQAFormDirect('link')">+ Save Link</button>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+  ${D.links.map(l=>`
+  <div class="link-card">
+    <div class="link-fav">${l.emoji}</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div class="link-title">${l.title}</div>
+      </div>
+      <div class="link-url">${l.url}</div>
+      <div class="link-desc">${l.desc}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap">
+        ${sbadge(l.subject)}
+        ${(l.tags||[]).map(t=>`<span class="badge b-gray">${t}</span>`).join('')}
+        <span style="margin-left:auto;font-size:11px;color:var(--accent2);cursor:pointer;font-weight:500" onclick="window.open('https://' + '${l.url}', '_blank')">Open ↗</span>
+        <span style="font-size:11px;color:var(--red);cursor:pointer;font-weight:500" onclick="deleteLink(${l.id})">Delete</span>
+      </div>
+    </div>
+  </div>`).join('') || emptyState('🔗', 'No resources saved', 'Save documentation, github code, and papers here.')}
+</div>`;
+}
+
+// ─── CALENDAR INTERACTIVE RENDERER ──────────────────────────────
+function rCalendar(){
+  const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const m=calMonth; const y=calYear;
+  const first=new Date(y,m,1).getDay(); const dim=new Date(y,m+1,0).getDate();
+  const prev=new Date(y,m,0).getDate();
+  
+  let cells=[];
+  for(let i=first-1;i>=0;i--) cells.push({d:prev-i,other:true});
+  
+  const todayDate = new Date();
+  const isCurrentMonthYear = todayDate.getMonth() === m && todayDate.getFullYear() === y;
+  for(let d=1;d<=dim;d++) cells.push({d,other:false,today:isCurrentMonthYear && d===todayDate.getDate()});
+  while(cells.length<42) cells.push({d:cells.length-dim-first+1,other:true});
+  
+  const evMap={};
+  D.deadlines.forEach(d => {
+    if (d.month === MONTHS[m]) {
+      const dayNum = parseInt(d.day);
+      if (!isNaN(dayNum)) {
+        if (!evMap[dayNum]) evMap[dayNum] = [];
+        evMap[dayNum].push(sc(d.subject));
+      }
+    }
+  });
+  D.tasks.forEach(t => {
+    if (t.due) {
+      const parts = t.due.split(' ');
+      if (parts.length === 2 && parts[0] === MONTHS[m]) {
+        const dayNum = parseInt(parts[1]);
+        if (!isNaN(dayNum) && !t.done) {
+          if (!evMap[dayNum]) evMap[dayNum] = [];
+          evMap[dayNum].push(sc(t.subject));
+        }
+      }
+    }
+  });
+
+  return `
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+  <div style="font-size:20px;font-weight:700;color:var(--text)">${MONTHS[m]} ${y}</div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="changeCalMonth(-1)">← Prev</button>
+    <button class="btn btn-ghost btn-sm" onclick="resetCalMonth()">Today</button>
+    <button class="btn btn-ghost btn-sm" onclick="changeCalMonth(1)">Next →</button>
+  </div>
+</div>
+<div class="cal-grid" style="margin-bottom:6px">${DAYS.map(d=>`<div class="cal-dh">${d}</div>`).join('')}</div>
+<div class="cal-grid" style="margin-bottom:24px">
+  ${cells.map(c=>`
+  <div class="cal-day ${c.today?'today':''} ${c.other?'other':''}">
+    <div class="cal-dn">${c.d}</div>
+    ${(evMap[c.d]&&!c.other)?evMap[c.d].map(col=>`<div class="cal-ev" style="background:${col}20;color:${col}">●</div>`).join(''):''}
+  </div>`).join('')}
+</div>
+<div class="sh"><div class="sh-title">Deadlines This Month</div></div>
+<div class="card" style="overflow:hidden">
+  ${D.deadlines.filter(d=>d.month===MONTHS[m]).map(d=>`
+  <div class="dl-item">
+    <div class="dl-date" style="background:${d.priority==='critical'?'rgba(239,68,68,0.12)':d.priority==='high'?'rgba(245,158,11,0.12)':'var(--bg4)'}">
+      <div class="dl-day" style="color:${d.priority==='critical'?'var(--red)':d.priority==='high'?'var(--amber)':'var(--text)'}">${d.day}</div>
+      <div class="dl-month" style="color:var(--text3)">${d.month}</div>
+    </div>
+    <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px">${d.title}</div>
+    <div style="display:flex;gap:6px">${sbadge(d.subject)} ${catbadge(d.cat)}</div></div>
+    <span style="cursor:pointer; color:var(--red); font-size:11px; margin-right:8px;" onclick="deleteDeadline(${d.id})">✕</span>
+  </div>`).join('') || `<div style="padding:20px;text-align:center;color:var(--text3);">No dates noted for this month</div>`}
+</div>`;
+}
+
+function changeCalMonth(dir) {
+  calMonth += dir;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  else if (calMonth > 11) { calMonth = 0; calYear++; }
+  render();
+}
+
+function resetCalMonth() {
+  calMonth = new Date().getMonth();
+  calYear = new Date().getFullYear();
+  render();
+}
+
+// ─── STORAGE DYNAMIC STATS RENDERER ─────────────────────────────
+function rStorage(){
+  let totalMB = 0;
+  D.files.forEach(f => { totalMB += parseFloat(f.size) || 0; });
+  const used = (totalMB / 1024).toFixed(2);
+  const max = 15;
+  const pct = Math.min(100, Math.round((used / max) * 100));
+  
+  const typeMap = { pdf: { l: 'PDFs', c: '#ef4444', mb: 0 }, pptx: { l: 'Presentations', c: '#f59e0b', mb: 0 }, docx: { l: 'Documents', c: '#6366f1', mb: 0 } };
+  let otherMB = 0;
+  D.files.forEach(f => {
+    const sz = parseFloat(f.size) || 0;
+    if (typeMap[f.type]) { typeMap[f.type].mb += sz; }
+    else { otherMB += sz; }
+  });
+  
+  const totalSum = totalMB || 1;
+  const types = [
+    { l: 'PDFs', p: Math.round(typeMap.pdf.mb/totalSum*100), gb: (typeMap.pdf.mb/1024).toFixed(3), c: '#ef4444' },
+    { l: 'Presentations', p: Math.round(typeMap.pptx.mb/totalSum*100), gb: (typeMap.pptx.mb/1024).toFixed(3), c: '#f59e0b' },
+    { l: 'Documents', p: Math.round(typeMap.docx.mb/totalSum*100), gb: (typeMap.docx.mb/1024).toFixed(3), c: '#6366f1' },
+    { l: 'Others', p: Math.round(otherMB/totalSum*100), gb: (otherMB/1024).toFixed(3), c: '#9ba4c0' }
+  ];
+
+  const subst = D.subjects.map(s => {
+    let subMB = 0;
+    D.files.filter(f => f.subject === s.id).forEach(f => { subMB += parseFloat(f.size) || 0; });
+    return {
+      id: s.id,
+      name: s.name,
+      gb: (subMB / 1024).toFixed(3),
+      p: Math.round((subMB / (totalMB || 1)) * 100)
+    };
+  });
+
+  return `
+<div class="g4" style="margin-bottom:22px">
+  <div class="stat"><div class="stat-val">${used} GB</div><div class="stat-lbl">Total Used</div><div class="stat-sub">of ${max} GB</div><div class="s-bar" style="margin-top:8px"><div class="s-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--accent),var(--pink))"></div></div></div>
+  <div class="stat"><div class="stat-val">${D.files.length}</div><div class="stat-lbl">Total Files</div><div class="stat-sub">Indexed offline</div></div>
+  <div class="stat"><div class="stat-val">${D.files.length ? D.files.reduce((a, b) => parseFloat(a.size) > parseFloat(b.size) ? a : b).size : '0 MB'}</div><div class="stat-lbl">Largest File</div><div class="stat-sub">${D.files.length ? D.files.reduce((a, b) => parseFloat(a.size) > parseFloat(b.size) ? a : b).name.substring(0,20) + '...' : 'None'}</div></div>
+  <div class="stat"><div class="stat-val">${(max - parseFloat(used)).toFixed(2)} GB</div><div class="stat-lbl">Available</div><div class="stat-sub">${100 - pct}% remaining</div></div>
+</div>
+<div class="g2" style="align-items:start;margin-bottom:22px">
+  <div class="card" style="padding:20px">
+    <div class="sh-title" style="margin-bottom:14px">File Type Distribution</div>
+    ${types.map(t=>`<div class="ft-row"><div class="ft-dot" style="background:${t.c}"></div><div style="flex:1;font-size:12px;color:var(--text)">${t.l}</div><div style="font-size:11px;color:var(--text3);margin-right:10px">${t.gb} GB</div><div style="width:80px"><div class="s-bar"><div class="s-fill" style="width:${t.p}%;background:${t.c}"></div></div></div><div style="font-size:10px;color:var(--text3);min-width:28px;text-align:right">${t.p}%</div></div>`).join('')}
+  </div>
+  <div class="card" style="padding:20px">
+    <div class="sh-title" style="margin-bottom:14px">Storage by Subject</div>
+    ${subst.map(s=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text);font-weight:500">${s.name}</span><span style="font-size:10px;color:var(--text3)">${s.gb} GB · ${s.p}%</span></div><div class="s-bar"><div class="s-fill" style="width:${s.p}%;background:${sc(s.id)}"></div></div></div>`).join('') || '<div style="color:var(--text3);font-size:12px;">No subjects available.</div>'}
+  </div>
+</div>
+<div class="sh"><div class="sh-title">Largest Files</div></div>
+<div class="card" style="overflow:hidden">
+  ${[...D.files].sort((a,b)=>parseFloat(b.size)-parseFloat(a.size)).slice(0,5).map(f=>`
+  <div class="file-row"><div class="f-icon" style="background:${f.type==='pdf'?'rgba(239,68,68,0.12)':f.type==='pptx'?'rgba(245,158,11,0.12)':'rgba(99,102,241,0.12)'}">${f.emoji}</div>
+  <div style="flex:1;min-width:0" onclick="openFile(${f.id})"><div style="font-size:13px;font-weight:500;color:var(--text)">${f.name}</div>${sbadge(f.subject)}</div>
+  <div style="font-size:12px;font-weight:600;color:var(--text2)">${f.size}</div>
+  <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:14px;" onclick="deleteFile(${f.id})">✕</span>
+  </div>`).join('') || `<div style="padding:20px;text-align:center;color:var(--text3);">No files loaded</div>`}
+</div>`;
+}
+
+// ─── SETTINGS VIEW RENDERER ─────────────────────────────────────
+function rSettings(){
+  return `
+<div style="max-width:580px">
+  <div class="settings-sec">
+    <div class="settings-lbl">Workspace</div>
+    <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <div><div class="sr-label">Workspace Name</div><div class="sr-desc">Shown on dashboard</div></div>
+      <input class="inp" id="s-ws-name" value="${D.settings.workspaceName}" style="max-width:320px"/>
+    </div>
+    <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <div><div class="sr-label">Current Semester</div></div>
+      <input class="inp" id="s-semester" value="${D.settings.semester}" style="max-width:200px"/>
+    </div>
+  </div>
+  
+  <div class="settings-sec">
+    <div class="settings-lbl">Cloud Database Integration (Supabase)</div>
+    <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <div><div class="sr-label">Supabase Project URL</div><div class="sr-desc">Your project URL (https://...)</div></div>
+      <input class="inp" id="s-sb-url" value="${D.settings.supabaseUrl || ''}" placeholder="https://your-project.supabase.co" style="max-width:420px"/>
+    </div>
+    <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <div><div class="sr-label">Supabase Anon Key</div><div class="sr-desc">Your public API anon key</div></div>
+      <input class="inp" id="s-sb-key" value="${D.settings.supabaseKey || ''}" placeholder="eyJhbGciOi..." style="max-width:420px"/>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button class="btn btn-ghost btn-sm" onclick="testSupabaseConnection()">Test Connection</button>
+      <button class="btn btn-primary btn-sm" onclick="syncDataToSupabase()">Sync State to Cloud</button>
+    </div>
+  </div>
+
+  <div class="settings-sec">
+    <div class="settings-lbl">Appearance</div>
+    <div class="settings-row"><div><div class="sr-label">Dark Mode</div><div class="sr-desc">Toggle color style layout theme</div></div><div class="toggle ${D.settings.darkMode?'on':''}" id="s-dark-mode" onclick="toggleSetting('darkMode', 's-dark-mode')"></div></div>
+    <div class="settings-row"><div><div class="sr-label">System Theme</div><div class="sr-desc">Sync with browser OS properties</div></div><div class="toggle ${D.settings.systemTheme?'on':''}" id="s-system-theme" onclick="toggleSetting('systemTheme', 's-system-theme')"></div></div>
+    <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <div class="sr-label">Accent Color</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${['#6366f1','#8b5cf6','#ec4899','#10b981','#f59e0b','#ef4444','#14b8a6','#3b82f6'].map((c,i)=>`<div class="color-swatch ${D.settings.accentColor===c?'sel':''}" style="background:${c}" onclick="setAccentColor('${c}')"></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="settings-sec">
+    <div class="settings-lbl">Notifications</div>
+    <div class="settings-row"><div><div class="sr-label">Deadline Reminders</div><div class="sr-desc">Get notified before important deadlines</div></div><div class="toggle ${D.settings.reminders.deadlines?'on':''}" id="s-rem-deadlines" onclick="toggleReminder('deadlines', 's-rem-deadlines')"></div></div>
+    <div class="settings-row"><div><div class="sr-label">Daily Motivation</div><div class="sr-desc">Show a motivational quote each morning</div></div><div class="toggle ${D.settings.reminders.quotes?'on':''}" id="s-rem-quotes" onclick="toggleReminder('quotes', 's-rem-quotes')"></div></div>
+    <div class="settings-row"><div><div class="sr-label">Task Reminders</div><div class="sr-desc">Alert when task due dates approach</div></div><div class="toggle ${D.settings.reminders.tasks?'on':''}" id="s-rem-tasks" onclick="toggleReminder('tasks', 's-rem-tasks')"></div></div>
+  </div>
+  <div class="settings-sec">
+    <div class="settings-lbl">Account</div>
+    <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <div class="sr-label">Full Name</div>
+      <input class="inp" id="s-user-name" value="${D.settings.user.name}" style="max-width:320px"/>
+    </div>
+    <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <div class="sr-label">Email Address</div>
+      <input class="inp" id="s-user-email" value="${D.settings.user.email}" style="max-width:320px"/>
+    </div>
+    <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <div class="sr-label">University / Course Details</div>
+      <input class="inp" id="s-user-role" value="${D.settings.user.role}" style="max-width:320px"/>
+    </div>
+    <div class="settings-row">
+      <div>
+        <div class="sr-label">Browser System Time</div>
+        <div class="sr-desc">Detected local time: <span id="diag-time" style="color:var(--accent2);font-weight:600;">Loading...</span> (Timezone: <span id="diag-timezone" style="color:var(--accent2);font-weight:600;">Loading...</span>)</div>
+      </div>
+    </div>
+    <div class="settings-row"><div><div class="sr-label">Export All Data</div><div class="sr-desc">Download notes, tasks, and metadata as JSON</div></div><button class="btn btn-ghost btn-sm" onclick="exportAllData()">Export</button></div>
+    <div class="settings-row"><div><div class="sr-label">Reset Workspace</div><div class="sr-desc">Wipe all local data and restart onboarding</div></div><button class="btn btn-danger btn-sm" onclick="if(confirm('Are you sure you want to clear all data? This cannot be undone.')){ resetState(); }">Reset</button></div>
+  </div>
+  <hr/>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-primary" onclick="saveAllSettings()">Save Changes</button>
+    <button class="btn btn-ghost" onclick="go('dashboard')">Cancel</button>
+  </div>
+</div>`;
+}
+
+// ─── SEARCH RESULTS RENDERER ────────────────────────────────────
+function rSearch(query) {
+  const q = query.toLowerCase();
+  const tasks = D.tasks.filter(t => t.title.toLowerCase().includes(q) || (t.desc && t.desc.toLowerCase().includes(q)));
+  const notes = D.notes.filter(n => n.title.toLowerCase().includes(q) || (n.preview && n.preview.toLowerCase().includes(q)));
+  const files = D.files.filter(f => f.name.toLowerCase().includes(q));
+  const links = D.links.filter(l => l.title.toLowerCase().includes(q) || (l.desc && l.desc.toLowerCase().includes(q)));
+
+  if (!tasks.length && !notes.length && !files.length && !links.length) {
+    return emptyState('🔍', 'No results found', `No matches for "${query}"`);
+  }
+
+  let html = `<div style="font-size:13px;color:var(--text3);margin-bottom:20px">Found results for "${query}"</div>`;
+
+  if (tasks.length) {
+    html += `
+    <div style="margin-bottom:20px;">
+      <div class="sh"><div class="sh-title">Tasks (${tasks.length})</div></div>
+      <div class="card" style="overflow:hidden">
+        ${tasks.map(t => `
+        <div class="task-item">
+          <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+          <div style="flex:1;min-width:0;" onclick="toggleTask(${t.id})">
+            <div class="t-title ${t.done?'done':''}">${t.title}</div>
+            <div class="t-meta">${sbadge(t.subject)} ${pbadge(t.priority)} <span>Due ${t.due}</span></div>
+          </div>
+          <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px;" onclick="deleteTask(${t.id})">✕</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (notes.length) {
+    html += `
+    <div style="margin-bottom:20px;">
+      <div class="sh"><div class="sh-title">Notes (${notes.length})</div></div>
+      <div class="g3">
+        ${notes.map(n => `
+        <div class="note-card" onclick="go('subject','${n.subject}'); switchSubTab('notes')">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            ${sbadge(n.subject)}
+            <span style="font-size:10px;color:var(--text3)">${n.date}</span>
+            <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:auto;" onclick="deleteNote(${n.id})">✕</span>
+          </div>
+          <div class="note-title">${n.title}</div>
+          <div class="note-preview">${n.preview}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (files.length) {
+    html += `
+    <div style="margin-bottom:20px;">
+      <div class="sh"><div class="sh-title">Files (${files.length})</div></div>
+      <div class="card" style="overflow:hidden">
+        ${files.map(f => `
+        <div class="file-row">
+          <div class="f-icon" style="background:${f.type==='pdf'?'rgba(239,68,68,0.12)':f.type==='pptx'?'rgba(245,158,11,0.12)':'rgba(99,102,241,0.12)'}">${f.emoji}</div>
+          <div style="flex:1;min-width:0;" onclick="openFile(${f.id})">
+            <div style="font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div>
+            <div style="font-size:11px;color:var(--text3);display:flex;gap:8px;margin-top:2px">${sbadge(f.subject)} <span>${f.size} · ${f.date}</span></div>
+          </div>
+          <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px;" onclick="deleteFile(${f.id})">✕</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (links.length) {
+    html += `
+    <div style="margin-bottom:20px;">
+      <div class="sh"><div class="sh-title">Links (${links.length})</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${links.map(l => `
+        <div class="link-card">
+          <div class="link-fav">${l.emoji}</div>
+          <div style="flex:1;min-width:0" onclick="go('subject','${l.subject}'); switchSubTab('links')">
+            <div class="link-title">${l.title}</div>
+            <div class="link-url">${l.url}</div>
+            <div class="link-desc">${l.desc}</div>
+          </div>
+          <span style="cursor:pointer; color:var(--red); font-size:11px; margin-left:8px;" onclick="deleteLink(${l.id})">✕</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  return html;
+}
+
+// ─── HELPERS ────────────────────────────────────────────────────
+function emptyState(icon,title,sub){return `<div class="empty"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div></div>`;}
+
+// ─── INIT USER DETAILS ──────────────────────────────────────────
+function initUserCard() {
+  const name = D.settings.user.name;
+  const role = D.settings.user.role;
+  document.querySelector('.user-name').textContent = name;
+  document.querySelector('.user-role').textContent = role;
+  
+  const initials = name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+  document.querySelector('.avatar').textContent = initials;
+}
+
+// ─── INIT BINDINGS ──────────────────────────────────────────────
+document.getElementById('gsearch').addEventListener('input', () => {
+  render();
+});
+
+// Start application
+loadState();
+</script>
+</body>
+</html>
